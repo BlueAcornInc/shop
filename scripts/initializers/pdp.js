@@ -17,13 +17,15 @@ import {
   loadErrorPage,
 } from '../commerce.js';
 import { getHeaders } from '../configs.js';
-import { fetchPlaceholders } from '../aem.js';
+import { fetchPlaceholders, readBlockConfig } from '../aem.js';
 
 export const IMAGES_SIZES = {
   width: 960,
   height: 1191,
 };
 
+// Catalog Service exposes Commerce custom options as structured PDP attributes.
+export const catalogDropdowns = [];
 await initializeDropin(async () => {
   // Set Fetch Endpoint (Service)
   setEndpoint(await commerceEndpointWithQueryParams());
@@ -34,7 +36,9 @@ await initializeDropin(async () => {
     'Content-Type': 'application/json',
   });
 
-  const sku = getSkuFromUrl();
+  const pdpBlock = document.querySelector('main .product-details');
+  const settings = pdpBlock ? readBlockConfig(pdpBlock) : {};
+  const sku = getSkuFromUrl() || settings['default-sku'];
   const optionsUIDs = getOptionsUIDsFromUrl();
 
   const [product, labels] = await Promise.all([
@@ -44,6 +48,14 @@ await initializeDropin(async () => {
 
   if (!product?.sku) {
     return loadErrorPage();
+  }
+
+  catalogDropdowns.length = 0;
+  if (settings['catalog-dropdowns'] === 'true') {
+    const attribute = product.attributes?.find((item) => item.name === 'ac_customizable_options');
+    const choices = attribute?.value?.selectable || [];
+    catalogDropdowns.push(...choices.filter((group) => group.renderType === 'drop_down'));
+    product.attributes = product.attributes?.filter((item) => !item.name?.startsWith('ac_'));
   }
 
   const langDefinitions = {

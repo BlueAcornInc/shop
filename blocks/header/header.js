@@ -212,10 +212,11 @@ export default async function decorate(block) {
   }
 
   const navSections = nav.querySelector('.nav-sections');
-  const dataPromise = await window.categoryData;
-  const data = dataPromise?.data?.categories?.items;
-
-  if (navSections) {
+  if (navSections?.classList.contains('authored-navigation')) {
+    navSections.querySelector('.default-content-wrapper')?.classList.add('nav-sections-ul-wrapper');
+  } else if (navSections) {
+    const categoryData = await window.categoryData;
+    const data = categoryData.data.categories.items;
     const navSectionsUlWrapper = document.createElement('div');
     navSectionsUlWrapper.className = 'nav-sections-ul-wrapper';
 

@@ -25,7 +25,7 @@ import ProductGallery from '@dropins/storefront-pdp/containers/ProductGallery.js
 import { fetchPlaceholders } from '../../scripts/aem.js';
 
 // Initializers
-import { IMAGES_SIZES } from '../../scripts/initializers/pdp.js';
+import { IMAGES_SIZES, catalogDropdowns } from '../../scripts/initializers/pdp.js';
 import '../../scripts/initializers/cart.js';
 
 export default async function decorate(block) {
@@ -86,7 +86,20 @@ export default async function decorate(block) {
   const $description = fragment.querySelector('.product-details__description');
   const $attributes = fragment.querySelector('.product-details__attributes');
 
-  block.appendChild(fragment);
+  const choicesContainer = document.createElement('div');
+  const dropdowns = catalogDropdowns.map((group) => {
+    const label = document.createElement('label');
+    label.textContent = group.label;
+    const select = document.createElement('select');
+    select.required = ['1', 'true'].includes(String(group.required));
+    select.add(new Option('Select an option', ''));
+    group.values.forEach((choice) => select.add(new Option(choice.label, choice.id)));
+    label.append(select);
+    choicesContainer.append(label);
+    return select;
+  });
+  if (dropdowns.length) $options.after(choicesContainer);
+  block.replaceChildren(fragment);
 
   // Alert
   let inlineAlert = null;
@@ -154,6 +167,7 @@ export default async function decorate(block) {
       children: labels.PDP?.Product?.AddToCart?.label,
       size: 'large',
       onClick: async () => {
+        if (dropdowns.some((select) => !select.reportValidity())) return;
         try {
           addToCart.setProps((prev) => ({
             ...prev,
@@ -170,7 +184,11 @@ export default async function decorate(block) {
             const { addProductsToCart } = await import(
               '@dropins/storefront-cart/api.js'
             );
-            await addProductsToCart([{ ...values }]);
+            const choices = dropdowns.map((select) => select.value).filter(Boolean);
+            await addProductsToCart([{
+              ...values,
+              optionsUIDs: [...(values.optionsUIDs || []), ...choices],
+            }]);
           }
 
           // reset any previous alerts if successful
