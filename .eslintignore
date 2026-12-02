@@ -17,3 +17,6 @@ scripts/widgets/
 
 # The edge runtime has a separate Node test suite.
 tools/edge/
+
+# Generated Storybook distribution.
+tools/storybook/

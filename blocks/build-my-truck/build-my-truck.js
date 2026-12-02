@@ -4,17 +4,31 @@ const product = {
   image: 'https://www.crown.com/content/dam/crown/images/forklift-series/hero/wp-hero-truckImage.png',
 };
 const options = {
-  forks: { label: 'Fork length', values: Object.fromEntries(['33.6', '45.6', '57.6', '63.6', '69.6'].map(n => [n, n + ' in'])) },
-  power: { label: 'Power', values: {
-    industrial: 'V-Force Lead Acid Industrial', maintenanceFree: 'V-Force Lead Acid Maintenance Free',
-    wet: 'V-Force Lead Acid Wet', lithium: 'V-Force Lithium-Ion Industrial',
-  } },
+  forks: { label: 'Fork length', values: Object.fromEntries(['33.6', '45.6', '57.6', '63.6', '69.6'].map((n) => [n, `${n} in`])) },
+  power: {
+    label: 'Power',
+    values: {
+      industrial: 'V-Force Lead Acid Industrial',
+      maintenanceFree: 'V-Force Lead Acid Maintenance Free',
+      wet: 'V-Force Lead Acid Wet',
+      lithium: 'V-Force Lithium-Ion Industrial',
+    },
+  },
   environment: { label: 'Environmental', values: { unspecified: 'No selection', freezer: 'Freezer with Corrosion' } },
-  backrest: { label: 'Load backrest', values: { none: 'None', short: '48 in', medium: '60 in', tall: '72 in' } },
+  backrest: {
+    label: 'Load backrest',
+    values: {
+      none: 'None', short: '48 in', medium: '60 in', tall: '72 in',
+    },
+  },
 };
 const presets = {
-  standard: { forks: '45.6', power: 'industrial', environment: 'unspecified', backrest: 'none' },
-  captured: { forks: '63.6', power: 'maintenanceFree', environment: 'freezer', backrest: 'tall' },
+  standard: {
+    forks: '45.6', power: 'industrial', environment: 'unspecified', backrest: 'none',
+  },
+  captured: {
+    forks: '63.6', power: 'maintenanceFree', environment: 'freezer', backrest: 'tall',
+  },
 };
 const storageKey = 'crown-wp3200-eds-builds-v1';
 const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
@@ -133,11 +147,11 @@ export default function decorate(block) {
   }
 
   function show(view) {
-    for (const panel of block.querySelectorAll('[data-panel]')) panel.hidden = panel.dataset.panel !== view;
-    for (const tab of block.querySelectorAll('[data-view]')) {
+    block.querySelectorAll('[data-panel]').forEach((panel) => { panel.hidden = panel.dataset.panel !== view; });
+    block.querySelectorAll('[data-view]').forEach((tab) => {
       if (tab.dataset.view === view) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
-    }
+    });
     find(`[data-panel="${view}"] h2[tabindex]`).focus({ preventScroll: true });
   }
 
@@ -157,12 +171,12 @@ export default function decorate(block) {
   function configure(line = null) {
     editing = line?.id ?? null;
     editor.reset();
-    for (const [name, value] of Object.entries(line?.selections ?? presets.standard)) {
+    Object.entries(line?.selections ?? presets.standard).forEach(([name, value]) => {
       editor.elements.namedItem(name).value = value;
-    }
+    });
     if (line) {
       editor.elements.namedItem('quantity').value = line.quantity;
-      for (const field of editor.querySelectorAll('[name="interests"]')) field.checked = line.interests.includes(field.value);
+      editor.querySelectorAll('[name="interests"]').forEach((field) => { field.checked = line.interests.includes(field.value); });
     }
     find('[data-editor-title]').textContent = line ? 'Edit configured truck' : 'Configure a truck';
     find('[data-editor-action]').textContent = line ? 'Update build' : 'Add to build';
@@ -176,9 +190,9 @@ export default function decorate(block) {
     const detail = element('div', '', 'truck-line-detail');
     detail.append(element('strong', `${line.sku} · Qty ${line.quantity}`));
     const selections = element('dl');
-    for (const [key, { label, values }] of Object.entries(options)) {
+    Object.entries(options).forEach(([key, { label, values }]) => {
       selections.append(element('dt', label), element('dd', values[line.selections[key]]));
-    }
+    });
     if (line.interests.length) selections.append(element('dt', 'Follow-up'), element('dd', line.interests.join(', ')));
     detail.append(selections);
     return detail;
@@ -190,12 +204,12 @@ export default function decorate(block) {
       target.append(element('p', submitted ? 'No submitted builds yet.' : 'No saved builds yet.'));
       return;
     }
-    for (const group of groups) {
+    groups.forEach((group) => {
       const entry = element('article', '', 'truck-entry');
       const disclosure = element('details');
       disclosure.append(element('summary', group.name));
       if (group.description) disclosure.append(element('p', group.description));
-      for (const line of group.lines) disclosure.append(describeLine(line));
+      group.lines.forEach((line) => { disclosure.append(describeLine(line)); });
       entry.append(disclosure, element('p', `${displayCount(qty(group.lines))} · ${date.format(new Date(group.createdAt))}`));
       if (submitted) {
         entry.append(element('p', `Demo request ${group.id} · Acknowledged`));
@@ -217,7 +231,7 @@ export default function decorate(block) {
         entry.append(actions);
       }
       target.append(entry);
-    }
+    });
   }
 
   function render() {
@@ -228,7 +242,7 @@ export default function decorate(block) {
     find('[data-open-save]').disabled = Boolean(editing) || !state.active.length;
     find('[data-submit]').disabled = Boolean(editing) || !state.active.length;
     if (!state.active.length) saveForm.hidden = true;
-    for (const [index, line] of state.active.entries()) {
+    state.active.forEach((line, index) => {
       const row = element('article', '', 'truck-entry');
       const controls = element('div', '', 'truck-actions');
       const edit = button('Edit', () => {
@@ -246,21 +260,21 @@ export default function decorate(block) {
       controls.append(edit, remove);
       row.append(describeLine(line), controls);
       active.append(row);
-    }
-    for (const kind of ['saved', 'submitted']) {
+    });
+    ['saved', 'submitted'].forEach((kind) => {
       find(`[data-${kind}-count]`).textContent = state[kind].length;
       renderGroups(find(`[data-${kind}]`), state[kind], kind === 'submitted');
-    }
+    });
   }
 
   editor.elements.namedItem('preset').addEventListener('change', ({ target }) => {
-    for (const [name, value] of Object.entries(presets[target.value] ?? {})) {
+    Object.entries(presets[target.value] ?? {}).forEach(([name, value]) => {
       editor.elements.namedItem(name).value = value;
-    }
+    });
   });
-  for (const name of Object.keys(options)) {
+  Object.keys(options).forEach((name) => {
     editor.elements.namedItem(name).addEventListener('change', () => { editor.elements.namedItem('preset').value = ''; });
-  }
+  });
   editor.addEventListener('submit', (event) => {
     event.preventDefault();
     if (!editor.reportValidity()) return;
@@ -272,7 +286,9 @@ export default function decorate(block) {
       quantity: Number(values.get('quantity')),
       interests: values.getAll('interests'),
     };
-    const active = editing ? state.active.map((item) => item.id === editing ? line : item) : [...state.active, line];
+    const active = editing
+      ? state.active.map((item) => (item.id === editing ? line : item))
+      : [...state.active, line];
     if (commit({ ...state, active }, editing ? 'Configured truck updated.' : 'Configured truck added.')) {
       configure();
       find('[data-summary-title]').focus();
@@ -300,8 +316,12 @@ export default function decorate(block) {
       return;
     }
     const group = {
-      id: crypto.randomUUID(), name, description: saveForm.elements.namedItem('description').value.trim(),
-      market: 'US', createdAt: new Date().toISOString(), lines: structuredClone(state.active),
+      id: crypto.randomUUID(),
+      name,
+      description: saveForm.elements.namedItem('description').value.trim(),
+      market: 'US',
+      createdAt: new Date().toISOString(),
+      lines: structuredClone(state.active),
     };
     if (state.active.length && commit({ ...state, active: [], saved: [group, ...state.saved] }, 'Build saved in this browser.')) {
       saveForm.reset();
@@ -313,8 +333,11 @@ export default function decorate(block) {
     if (!state.active.length) return;
     const id = `DEMO-${String(state.submitted.length + 1).padStart(4, '0')}`;
     const group = {
-      id, name: 'WP 3200 quote request', market: 'US',
-      createdAt: new Date().toISOString(), lines: structuredClone(state.active),
+      id,
+      name: 'WP 3200 quote request',
+      market: 'US',
+      createdAt: new Date().toISOString(),
+      lines: structuredClone(state.active),
     };
     if (commit({ ...state, active: [], submitted: [group, ...state.submitted] }, `Demo quote ${id} acknowledged locally.`)) {
       configure();
@@ -322,7 +345,7 @@ export default function decorate(block) {
       show('submitted');
     }
   });
-  for (const tab of block.querySelectorAll('[data-view]')) tab.addEventListener('click', () => show(tab.dataset.view));
+  block.querySelectorAll('[data-view]').forEach((tab) => { tab.addEventListener('click', () => show(tab.dataset.view)); });
   configure();
   render();
 }

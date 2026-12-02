@@ -2,12 +2,12 @@
 export default function decorate(block) {
   const nav = document.createElement('nav');
   nav.setAttribute('aria-label', 'Storefront resources');
-  for (const row of [...block.children]) {
+  [...block.children].forEach((row) => {
     const cell = row.firstElementChild;
-    if (!cell) continue;
+    if (!cell) return;
     const column = document.createElement('div');
     column.append(...cell.childNodes);
     nav.append(column);
-  }
+  });
   block.replaceChildren(nav);
 }

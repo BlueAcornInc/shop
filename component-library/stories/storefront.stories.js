@@ -18,14 +18,16 @@ function livePage(path, title, fragment) {
   frame.src = new URL(path, local ? 'http://localhost:4175' : window.location.origin);
   frame.style.cssText = 'width:100%;height:100vh;border:0;display:block;';
   // On EDS these are the storefront's own decorated blocks, including Commerce data.
-  if (fragment && !local) frame.addEventListener('load', () => {
-    const doc = frame.contentDocument;
-    if (!doc) return;
-    for (const name of ['header', 'main', 'footer']) {
-      if (name !== fragment) doc.querySelector('body > ' + name)?.style.setProperty('display', 'none');
-    }
-    if (fragment === 'footer') doc.querySelector('footer')?.scrollIntoView();
-  });
+  if (fragment && !local) {
+    frame.addEventListener('load', () => {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      ['header', 'main', 'footer'].forEach((name) => {
+        if (name !== fragment) doc.querySelector(`body > ${name}`)?.style.setProperty('display', 'none');
+      });
+      if (fragment === 'footer') doc.querySelector('footer')?.scrollIntoView();
+    });
+  }
   return frame;
 }
 
