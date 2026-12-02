@@ -76,6 +76,17 @@ export const handleRequest = async (request, env) => {
     return new Response('Invalid origin', { status: 500 });
   }
 
+  // Let EDS authenticate visitors on its own host with their existing Sidekick session.
+  if (env[`SHOP_${label}_AUTH`] === 'adobe') {
+    if (!['GET', 'HEAD'].includes(request.method)) {
+      return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+    }
+    url.protocol = 'https:';
+    url.hostname = origin;
+    url.port = '';
+    return Response.redirect(url.href, 302);
+  }
+
   // Apple Pay domain verification: no auth, no origin call.
   if (url.pathname === '/.well-known/apple-developer-merchantid-domain-association') {
     return new Response(APPLE_MERCHANT_ASSOCIATION, {
