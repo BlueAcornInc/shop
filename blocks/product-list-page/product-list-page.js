@@ -114,17 +114,20 @@ export default async function decorate(block) {
   }
 
   const requiresPdpConfiguration = (product) => product.typename === 'ComplexProductView'
+    || product.sku === config['configure-sku']
+    || product.inputOptions?.some((option) => option.required)
     || product.attributes?.some((attr) => attr.name === 'ac_giftcard');
 
   const getAddToCartButton = (product) => {
     const productName = product.name || product.sku;
-    const addToCartLabel = `${labels.Global?.AddProductToCart} ${productName}`;
+    const buy = labels.Global?.AddProductToCart ?? 'Add to cart';
+    const choose = labels.Global?.ChooseOptions ?? 'Choose options';
 
     if (requiresPdpConfiguration(product)) {
       const button = document.createElement('div');
       UI.render(Button, {
-        'aria-label': addToCartLabel,
-        children: labels.Global?.AddProductToCart,
+        'aria-label': `${choose} for ${productName}`,
+        children: choose,
         icon: Icon({ source: 'Cart' }),
         href: getProductLink(product.urlKey, product.sku),
         variant: 'primary',
@@ -133,8 +136,8 @@ export default async function decorate(block) {
     }
     const button = document.createElement('div');
     UI.render(Button, {
-      'aria-label': addToCartLabel,
-      children: labels.Global?.AddProductToCart,
+      'aria-label': `${buy} ${productName}`,
+      children: buy,
       icon: Icon({ source: 'Cart' }),
       onClick: () => cartApi.addProductsToCart([{ sku: product.sku, quantity: 1 }]),
       variant: 'primary',
@@ -157,7 +160,7 @@ export default async function decorate(block) {
 
     // View Facets Button
     UI.render(Button, {
-      children: labels.Global?.Filters,
+      children: labels.Global?.Filters ?? 'Filters',
       icon: Icon({ source: 'Burger' }),
       variant: 'secondary',
       onClick: () => {
@@ -177,6 +180,15 @@ export default async function decorate(block) {
           anchorWrapper.href = getProductLink(product.urlKey, product.sku);
           anchorWrapper.setAttribute('aria-label', product.name || product.sku);
 
+          if (product.sku === config['fallback-sku'] && !product.images?.length && config['fallback-image']) {
+            const photo = document.createElement('img');
+            photo.src = config['fallback-image'];
+            photo.alt = product.name || product.sku;
+            photo.className = 'shop-product-photo';
+            anchorWrapper.append(photo);
+            ctx.replaceWith(anchorWrapper);
+            return;
+          }
           tryRenderAemAssetsImage(ctx, {
             alias: product.sku,
             imageProps: defaultImageProps,
