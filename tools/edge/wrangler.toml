@@ -5,6 +5,8 @@
 #                     AEM_TOKEN_ADYEN; required once EDS site auth is on
 name = "shop-edge"
 main = "worker.js"
+# Retain FRONT_DOOR_* bindings when a different host is updated or the Worker is redeployed.
+keep_vars = true
 compatibility_date = "2025-11-24"
 
 # apps.blueacornici.shop/* and staging.blueacornici.shop/* also have routes
@@ -24,7 +26,3 @@ ZONE = "blueacornici.shop"
 SHOP_ROOT_ORIGIN = "main--shop--blueacorninc.aem.live"
 SHOP_ADYEN_ORIGIN = "main--adyen--blueacorninc.aem.live"
 SHOP_ADYEN_STAGING_ORIGIN = "staging--adyen--blueacorninc.aem.live"
-
-# Crown keeps its corporate Adobe sign-in and opens the same path on EDS.
-SHOP_CROWN_ORIGIN = "crown--scg-crown--blueacorninc.aem.live"
-SHOP_CROWN_AUTH = "adobe"

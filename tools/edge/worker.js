@@ -15,7 +15,7 @@
 
 import APPLE_MERCHANT_ASSOCIATION from './apple-merchant-association.js';
 
-const ORIGIN_PATTERN = /^[a-z0-9-]+--[a-z0-9-]+--blueacorninc\.aem\.live$/;
+export const ORIGIN_PATTERN = /^[a-z0-9-]+--[a-z0-9-]+--blueacorninc\.aem\.live$/;
 
 const getExtension = (path) => {
   const basename = path.split('/').pop();
@@ -68,8 +68,9 @@ export const handleRequest = async (request, env) => {
   const host = url.host;
 
   const label = labelFor(url.hostname, env.ZONE);
-  const origin = label && env[`SHOP_${label}_ORIGIN`];
-  if (!origin) {
+  const managed = label && label !== 'ROOT' ? env[`FRONT_DOOR_${label}`] : undefined;
+  const origin = managed ?? (label && env[`SHOP_${label}_ORIGIN`]);
+  if (!origin || origin === 'removed') {
     return new Response('Not Found', { status: 404 });
   }
   if (!ORIGIN_PATTERN.test(origin)) {
@@ -77,7 +78,7 @@ export const handleRequest = async (request, env) => {
   }
 
   // Let EDS authenticate visitors on its own host with their existing Sidekick session.
-  if (env[`SHOP_${label}_AUTH`] === 'adobe') {
+  if (managed !== undefined || env[`SHOP_${label}_AUTH`] === 'adobe') {
     if (!['GET', 'HEAD'].includes(request.method)) {
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     }

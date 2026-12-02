@@ -8,14 +8,20 @@ on:
       - '.github/workflows/shop-edge.yml'
   workflow_dispatch:
     inputs:
-      operation:
-        description: Validate the Worker or deploy it to production
+      subdomain:
+        description: Subdomain for blueacornici.shop
         required: true
-        type: choice
-        default: validate
-        options:
-          - validate
-          - deploy
+        type: string
+        default: crown
+      origin_url:
+        description: 'Origin URL for add or update (Crown: https://crown--scg-crown--blueacorninc.aem.live/)'
+        required: false
+        type: string
+      remove_subdomain:
+        description: Remove subdomain
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,17 +46,18 @@ jobs:
         with:
           node-version: '22'
       - run: node --test worker.test.mjs
-      - run: npx --yes "wrangler@$WRANGLER_VERSION" deploy --dry-run
+      - name: Package a sample front door without deploying
+        run: npx --yes "wrangler@$WRANGLER_VERSION" deploy --dry-run --keep-vars --var FRONT_DOOR_CROWN:crown--scg-crown--blueacorninc.aem.live
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.operation == 'deploy'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: shop-edge-production
     concurrency:
       group: shop-edge-production
-      cancel-in-progress: false
+      queue: max
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -58,26 +65,39 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - name: Deploy shop-edge
+      - name: Check subdomain and origin
+        id: route
         env:
+          SUBDOMAIN: ${{ inputs.subdomain }}
+          ORIGIN_URL: ${{ inputs.origin_url }}
+          REMOVE_SUBDOMAIN: ${{ inputs.remove_subdomain }}
+        run: node front-door-inputs.mjs >> "$GITHUB_OUTPUT"
+      - name: Apply subdomain change
+        env:
+          BINDING: ${{ steps.route.outputs.binding }}
+          DESTINATION: ${{ steps.route.outputs.destination }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID in shop-edge-production}"
           : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in shop-edge-production}"
-          npx --yes "wrangler@$WRANGLER_VERSION" deploy
-      - name: Verify Crown product link at the edge
+          npx --yes "wrangler@$WRANGLER_VERSION" deploy --keep-vars --var "$BINDING:$DESTINATION"
+      - name: Verify selected front door
+        env:
+          HOST: ${{ steps.route.outputs.host }}
+          DESTINATION: ${{ steps.route.outputs.destination }}
         run: |
-          path='/products/crown-poc-wp-3200-electric-pallet-jack/CROWN-POC-WP3200?ref=smoke'
-          expected="302 https://crown--scg-crown--blueacorninc.aem.live$path"
+          path='/products/front-door-check?ref=actions'
+          expected="302 https://$DESTINATION$path"
+          if [[ "$DESTINATION" == removed ]]; then expected='404 '; fi
           for attempt in {1..12}; do
             if actual=$(curl --silent --show-error --max-time 8 --output /dev/null \
-              --write-out '%{http_code} %{redirect_url}' "https://crown.blueacornici.shop$path") \
+              --write-out '%{http_code} %{redirect_url}' "https://$HOST$path") \
               && [[ "$actual" == "$expected" ]]; then
-              echo 'Crown product link reaches its protected Adobe origin.'
+              echo "Verified $HOST → $DESTINATION" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 5
           done
-          echo '::error::Deployment completed but the Crown product redirect could not be verified.'
+          echo "::error::Could not verify $HOST after deployment."
           exit 1

@@ -82,3 +82,43 @@ test('Adobe-authenticated front door retains product paths and queries', async (
   assert.equal(result.headers.get('location'), `https://${origin}/products/sample/SKU?ref=demo`);
   assert.equal((await handleRequest(new Request(url, { method: 'POST' }), settings)).status, 405);
 });
+
+test('manual add, update, remove and restore target one subdomain', async () => {
+  const { frontDoorInputs } = await import('./front-door-inputs.mjs');
+  const live = { ...env };
+  function apply(label, origin = '', remove = false) {
+    const { binding, destination } = frontDoorInputs(label, origin, remove);
+    live[binding] = destination;
+  }
+  const path = '/products/example?ref=demo';
+  const visit = (label) => handleRequest(new Request(`https://${label}.blueacornici.shop${path}`), live);
+  const first = 'https://crown--scg-crown--blueacorninc.aem.live';
+  const next = 'https://demo--shop--blueacorninc.aem.live';
+  apply('another-demo', next);
+  apply('Crown', first);
+  assert.equal((await visit('crown')).headers.get('location'), first + path);
+  apply('crown', next);
+  assert.equal((await visit('crown')).headers.get('location'), next + path);
+  apply('crown', '', true);
+  apply('crown', '', true);
+  assert.equal((await visit('crown')).status, 404);
+  assert.equal((await visit('another-demo')).headers.get('location'), next + path);
+  assert.equal((await visit('yotpo-staging')).status, 200);
+  apply('yotpo-staging', '', true);
+  assert.equal((await visit('yotpo-staging')).status, 404);
+  apply('crown', first);
+  assert.equal((await visit('crown')).headers.get('location'), first + path);
+});
+
+test('manual form requires a valid origin only for add/update', async () => {
+  const { frontDoorInputs } = await import('./front-door-inputs.mjs');
+  for (const origin of ['', 'https://example.com/', 'https://x--shop--blueacorninc.aem.live/?q=1', 'http://x--shop--blueacorninc.aem.live/']) {
+    assert.throws(() => frontDoorInputs('crown', origin, false));
+  }
+  for (const label of ['apps', 'staging', 'root', 'a.b', '-invalid', '']) {
+    assert.throws(() => frontDoorInputs(label, '', true));
+  }
+  assert.deepEqual(frontDoorInputs(' Crown ', 'unused', true), {
+    host: 'crown.blueacornici.shop', binding: 'FRONT_DOOR_CROWN', destination: 'removed',
+  });
+});
