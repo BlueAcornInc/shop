@@ -8,7 +8,7 @@
 
 /* header and nav layout */
 header .nav-wrapper {
-  background-color: var(--background-color);
+  background-color: var(--shop-masthead, var(--background-color));
   width: 100%;
   z-index: 3;
   position: fixed;
@@ -76,7 +76,7 @@ header nav .nav-hamburger button {
   border: 0;
   border-radius: 0;
   padding: 0;
-  background-color: var(--color-neutral-50);
+  background-color: transparent;
   color: inherit;
   overflow: initial;
   text-overflow: initial;
@@ -305,12 +305,13 @@ header nav .nav-sections ul>li:empty {
 
   header nav .nav-sections .default-content-wrapper>ul>li:hover,
   header nav .nav-sections .nav-drop[aria-expanded='true'] {
-    background-color: var(--color-neutral-200);
+    background-color: var(--shop-masthead, var(--color-neutral-200));
   }
 }
 
 /* tools */
 header nav .nav-tools-panel {
+  color: var(--text-color, #292929);
   z-index: 100;
   position: absolute;
   box-shadow: var(--shape-shadow-2);
@@ -332,12 +333,12 @@ header nav .nav-tools {
   height: 100%;
   gap: var(--spacing-small);
   align-items: center;
-  background: var(--background-color);
+  background: var(--shop-masthead, var(--background-color));
   z-index: 3;
 }
 
 header nav .nav-tools-wrapper>button {
-  color: var(--color-brand-700);
+  color: var(--shop-on-masthead, var(--color-brand-700));
   background: transparent;
   padding: 10px;
   border: unset;
@@ -355,10 +356,20 @@ header nav .nav-sections .authCombineNavElement button {
 }
 
 header nav .nav-tools button.nav-cart-button {
-  background-image: url('../../icons/cart.svg');
+  --nav-tool-icon: url('../../icons/cart.svg');
   background-repeat: no-repeat;
   background-position: center;
   position: relative;
+}
+
+header nav .nav-tools :is(.nav-cart-button, .nav-wishlist-button, .nav-search-button)::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  background: currentcolor;
+  mask: var(--nav-tool-icon) center / contain no-repeat;
 }
 
 header nav .nav-tools button.nav-cart-button[data-count]::after {
@@ -390,7 +401,7 @@ header nav .nav-tools .nav-cart-status {
 }
 
 header nav .nav-tools button.nav-wishlist-button {
-  background-image: url('../../icons/heart.svg');
+  --nav-tool-icon: url('../../icons/heart.svg');
   background-repeat: no-repeat;
   background-position: center;
   position: relative;
@@ -398,7 +409,7 @@ header nav .nav-tools button.nav-wishlist-button {
 
 header nav .nav-tools button.nav-search-button {
   font-size: 0;
-  background-image: url('../../icons/search.svg');
+  --nav-tool-icon: url('../../icons/search.svg');
   background-repeat: no-repeat;
   background-position: center;
 }
@@ -662,7 +673,7 @@ header .nav-search-input .search_autocomplete .popover-container {
   }
 
   header nav[aria-expanded='true'] .nav-tools {
-    background: var(--background-color);
+    background: var(--shop-masthead, var(--background-color));
     bottom: 0;
     height: auto;
     left: 0;

@@ -1,6 +1,5 @@
 /* Summit commerce patterns. Author the feature with a Columns block and select
    the Shop feature style. Brand colors come from the site's theme sheet. */
-header .nav-wrapper { background: var(--shop-masthead, var(--background-color)); }
 header .nav-wrapper nav { color: var(--shop-on-masthead, inherit); background: transparent; }
 header .nav-brand img { display: block; width: auto; max-width: 132px; max-height: 38px; object-fit: contain; }
 header nav .nav-sections a, header nav .nav-tools > a, header nav .nav-tools > button { color: inherit; }
