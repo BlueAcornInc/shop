@@ -117,7 +117,12 @@ function renderProduct(product, config, block) {
     </div>
   `);
 
-  fragment.querySelector('.image').appendChild(renderImage(product.images[0], 250));
+  const image = product.images?.[0];
+  if (image?.url) {
+    fragment.querySelector('.image').appendChild(renderImage(image, 250));
+  } else {
+    fragment.querySelector('.image').remove();
+  }
 
   const addToCartButton = fragment.querySelector('.add-to-cart');
   if (addToCartButton) {
@@ -151,7 +156,8 @@ export default async function decorate(block) {
     return;
   }
   const [product] = products;
-  product.images = product.images.map((image) => ({ ...image, url: image.url.replace(/^https?:/, '') }));
+  product.images = (product.images || []).filter((image) => image?.url)
+    .map((image) => ({ ...image, url: image.url.replace(/^https?:/, '') }));
 
   renderProduct(product, config, block);
 }
