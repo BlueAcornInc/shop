@@ -1,4 +1,4 @@
-/*Variables*/
+/* Variables */
 :root, .dropin-design {
     --content-columns-row-bg: #F6F9FB;
     --content-columns-image-radius: var(--shape-border-radius-2);
@@ -65,7 +65,7 @@ main > .section > div.content-columns-wrapper {
     }
 }
 
-/*Mobile*/
+/* Mobile */
 @media (width < 990px) {
     .content-columns {
         &.full-width-buttons-mobile .button {
@@ -74,7 +74,7 @@ main > .section > div.content-columns-wrapper {
     }
 }
 
-/*Desktop*/
+/* Desktop */
 @media (width >= 900px) {
     .content-columns-row-wrapper {
         flex-direction: row;

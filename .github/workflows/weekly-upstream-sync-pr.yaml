@@ -77,7 +77,11 @@ jobs:
             upstream-sync
 
       - name: Auto-approve PR (optional)
-        if: ${{ steps.pr.outputs.pull-request-number != '' && secrets.BAC_BOT_PAT != '' }}
+        if: steps.pr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.BAC_BOT_PAT }}
-        run: gh pr review ${{ steps.pr.outputs.pull-request-number }} --approve --body "Auto-approved: upstream sync workflow checks passed."
+          PR_NUMBER: ${{ steps.pr.outputs.pull-request-number }}
+        run: |
+          if [ -n "$GH_TOKEN" ]; then
+            gh pr review "$PR_NUMBER" --approve --body "Auto-approved: upstream sync workflow checks passed."
+          fi
