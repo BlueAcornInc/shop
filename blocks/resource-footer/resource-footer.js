@@ -9,5 +9,15 @@ export default function decorate(block) {
     column.append(...cell.childNodes);
     nav.append(column);
   });
+  // An authored link preserves the path to the image on the EDS code branch.
+  const logo = nav.firstElementChild?.querySelector('a[href$=".png"], a[href$=".svg"]');
+  if (logo) {
+    const image = document.createElement('img');
+    image.src = logo.href;
+    image.alt = logo.textContent.trim();
+    image.width = 170;
+    image.height = 43;
+    logo.replaceWith(image);
+  }
   block.replaceChildren(nav);
 }
