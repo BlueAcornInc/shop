@@ -1,28 +1,20 @@
-/* eslint-disable import/no-unresolved */
 import { initializers } from '@dropins/tools/initializer.js';
-import {
-  initialize,
-  setEndpoint,
-  setFetchGraphQlHeaders,
-} from '@dropins/storefront-search/api.js';
-// eslint-disable-next-line import/no-cycle
+import { initialize, setEndpoint } from '@dropins/storefront-product-discovery/api.js';
 import { initializeDropin } from './index.js';
-import { fetchPlaceholders } from '../aem.js';
-import { getHeaders, getConfigValue } from '../configs.js';
+import { CS_FETCH_GRAPHQL, fetchPlaceholders } from '../commerce.js';
 
 await initializeDropin(async () => {
-  const labels = await fetchPlaceholders();
+  // Inherit Fetch GraphQL Instance (Catalog Service)
+  setEndpoint(CS_FETCH_GRAPHQL);
 
+  // Fetch placeholders
+  const labels = await fetchPlaceholders('placeholders/search.json');
   const langDefinitions = {
     default: {
       ...labels,
     },
   };
 
-  setEndpoint(await getConfigValue('commerce-endpoint'));
-  setFetchGraphQlHeaders(await getHeaders('cs'));
-
-  return initializers.mountImmediately(initialize, {
-    langDefinitions,
-  });
+  // Initialize search
+  return initializers.mountImmediately(initialize, { langDefinitions });
 })();

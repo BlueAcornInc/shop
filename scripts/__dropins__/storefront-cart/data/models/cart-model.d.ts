@@ -14,7 +14,31 @@
  * is strictly forbidden unless prior written permission is obtained
  * from Adobe.
  *******************************************************************/
+import type { AvailableFreeGiftRule } from './free-gift-selection.js';
 export interface CartModel {
+    totalGiftOptions: {
+        giftWrappingForItems: Price;
+        giftWrappingForItemsInclTax: Price;
+        giftWrappingForOrder: Price;
+        giftWrappingForOrderInclTax: Price;
+        printedCard: Price;
+        printedCardInclTax: Price;
+    };
+    cartGiftWrapping: {
+        uid: string;
+        design: string;
+        selected: boolean;
+        image: WrappingImage;
+        price: Price;
+    }[];
+    giftReceiptIncluded: boolean;
+    printedCardIncluded: boolean;
+    giftMessage: {
+        recipientName: string;
+        senderName: string;
+        message: string;
+    };
+    appliedGiftCards: AppliedGiftCardProps[];
     id: string;
     totalQuantity: number;
     totalUniqueItems: number;
@@ -47,6 +71,20 @@ export interface CartModel {
     hasOutOfStockItems?: boolean;
     hasFullyOutOfStockItems?: boolean;
     appliedCoupons?: Coupon[];
+    /**
+     * From `Cart.has_available_free_gifts` (SalesRuleFreeGift). When true, show free-gift selection
+     * for rules listed on `availableFreeGifts`.
+     */
+    hasAvailableFreeGifts?: boolean;
+    /** From `Cart.available_free_gifts` — rules still needing a SKU / option selection. */
+    availableFreeGifts?: AvailableFreeGiftRule[];
+}
+export interface AppliedGiftCardProps {
+    code: string;
+    appliedBalance: Price;
+    currentBalance: Price;
+    giftCardBalance: Price;
+    expirationDate: string;
 }
 interface TotalPriceModifier {
     amount: Price;
@@ -57,7 +95,36 @@ interface FixedProductTax {
     amount: Price;
     label: string;
 }
+export interface CustomizableOptionEntry {
+    uid: string;
+    label: string;
+    type: string;
+    values: {
+        uid: string;
+        label: string;
+        value: string;
+    }[];
+}
 export interface Item {
+    giftWrappingAvailable: boolean;
+    giftWrappingPrice: {
+        currency: string;
+        value: number;
+    };
+    productGiftWrapping: {
+        uid: string;
+        design: string;
+        selected: boolean;
+        image: WrappingImage;
+        price: Price;
+    }[];
+    giftMessage: {
+        recipientName: string;
+        senderName: string;
+        message: string;
+    };
+    priceTiers: PriceTier[];
+    giftMessageAvailable: boolean | null;
     taxedPrice: Price;
     rowTotal: Price;
     rowTotalIncludingTax: Price;
@@ -77,16 +144,25 @@ export interface Item {
     discountedTotal?: Price;
     discount?: Price;
     regularPrice: Price;
+    /** `prices.original_item_price` — catalog special price, unaffected by free-gift row zeroing. */
+    originalItemPrice?: Price;
     discounted: boolean;
     bundleOptions?: {
         [key: string]: any;
     };
+    bundleOptionsUIDs?: string[];
     selectedOptions?: {
+        [key: string]: any;
+    };
+    selectedOptionsUIDs?: {
         [key: string]: any;
     };
     customizableOptions?: {
         [key: string]: any;
     };
+    customizableOptionEntries?: CustomizableOptionEntry[];
+    /** From `CartItemInterface.is_free_gift` (SalesRuleFreeGift). */
+    isFreeGift?: boolean;
     message?: string;
     recipient?: string;
     recipientEmail?: string;
@@ -97,11 +173,21 @@ export interface Item {
     onlyXLeftInStock?: number | null;
     outOfStock?: boolean;
     notAvailableMessage?: string;
-    stockLevel?: String;
+    /** Cart line backorder notice from commerce when the item is still purchasable */
+    backorderMessage?: string;
+    stockLevel?: string;
     discountPercentage?: number;
     savingsAmount?: Price;
     productAttributes?: Attribute[];
     fixedProductTaxes?: FixedProductTax[];
+}
+interface PriceTier {
+    quantity: number;
+    final_price: Price;
+    discount: {
+        amount_off: number;
+        percent_off: number;
+    };
 }
 interface ItemError {
     id: string;
@@ -135,5 +221,8 @@ interface Attribute {
 interface Coupon {
     code: string;
 }
+export interface WrappingImage {
+    url: string;
+    design: string;
+}
 export {};
-//# sourceMappingURL=cart-model.d.ts.map

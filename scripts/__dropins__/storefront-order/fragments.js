@@ -1,4 +1,4 @@
-const T = `fragment REQUEST_RETURN_ORDER_FRAGMENT on Return {
+const A = `fragment REQUEST_RETURN_ORDER_FRAGMENT on Return {
   __typename
   uid
   status
@@ -28,6 +28,11 @@ const T = `fragment REQUEST_RETURN_ORDER_FRAGMENT on Return {
   name
   sku
   only_x_left_in_stock
+  gift_wrapping_available
+  gift_wrapping_price {
+    currency
+    value
+  }
   stock_status
   thumbnail {
     label
@@ -63,7 +68,7 @@ const T = `fragment REQUEST_RETURN_ORDER_FRAGMENT on Return {
 }`, r = `fragment GIFT_CARD_DETAILS_FRAGMENT on GiftCardOrderItem {
   ...PRICE_DETAILS_FRAGMENT
   gift_message {
-    message
+    ...GIFT_MESSAGE_FRAGMENT
   }
   gift_card {
     recipient_name
@@ -72,7 +77,10 @@ const T = `fragment REQUEST_RETURN_ORDER_FRAGMENT on Return {
     sender_email
     message
   }
-}`, n = `fragment ORDER_ITEM_DETAILS_FRAGMENT on OrderItemInterface {
+}`, a = `fragment ORDER_ITEM_DETAILS_FRAGMENT on OrderItemInterface {
+  gift_wrapping {
+    ...GIFT_WRAPPING_FRAGMENT
+  }
   __typename
   status
   product_sku
@@ -80,12 +88,16 @@ const T = `fragment REQUEST_RETURN_ORDER_FRAGMENT on Return {
   product_name
   product_url_key
   id
+  free_gift_label
   quantity_ordered
   quantity_shipped
   quantity_canceled
   quantity_invoiced
   quantity_refunded
   quantity_return_requested
+  gift_message {
+    ...GIFT_MESSAGE_FRAGMENT
+  }
   product_sale_price {
     value
     currency
@@ -98,7 +110,7 @@ const T = `fragment REQUEST_RETURN_ORDER_FRAGMENT on Return {
     ...PRODUCT_DETAILS_FRAGMENT
   }
   ...PRICE_DETAILS_FRAGMENT
-}`, a = `fragment BUNDLE_ORDER_ITEM_DETAILS_FRAGMENT on BundleOrderItem {
+}`, n = `fragment BUNDLE_ORDER_ITEM_DETAILS_FRAGMENT on BundleOrderItem {
   ...PRICE_DETAILS_FRAGMENT
   bundle_options {
     uid
@@ -108,7 +120,7 @@ const T = `fragment REQUEST_RETURN_ORDER_FRAGMENT on Return {
       product_name
     }
   }
-}`, E = ``, R = `fragment ORDER_ITEM_FRAGMENT on OrderItemInterface {
+}`, d = ``, E = `fragment ORDER_ITEM_FRAGMENT on OrderItemInterface {
   ...ORDER_ITEM_DETAILS_FRAGMENT
   ... on BundleOrderItem {
     ...BUNDLE_ORDER_ITEM_DETAILS_FRAGMENT
@@ -120,8 +132,38 @@ const T = `fragment REQUEST_RETURN_ORDER_FRAGMENT on Return {
     }
   }
 }
-${E}`, i = `fragment ORDER_SUMMARY_FRAGMENT on OrderTotal {
+${d}`, i = `fragment ORDER_SUMMARY_FRAGMENT on OrderTotal {
+  gift_options {
+    gift_wrapping_for_items {
+      currency
+      value
+    }
+    gift_wrapping_for_items_incl_tax {
+      currency
+      value
+    }
+    gift_wrapping_for_order {
+      currency
+      value
+    }
+    gift_wrapping_for_order_incl_tax {
+      currency
+      value
+    }
+    printed_card {
+      currency
+      value
+    }
+    printed_card_incl_tax {
+      currency
+      value
+    }
+  }
   grand_total {
+    value
+    currency
+  }
+  grand_total_excl_tax {
     value
     currency
   }
@@ -160,7 +202,7 @@ ${E}`, i = `fragment ORDER_SUMMARY_FRAGMENT on OrderTotal {
     }
     label
   }
-}`, u = (`fragment RETURNS_FRAGMENT on Returns {
+}`, o = (`fragment RETURNS_FRAGMENT on Returns {
   __typename
   items {
     number
@@ -199,7 +241,44 @@ ${E}`, i = `fragment ORDER_SUMMARY_FRAGMENT on OrderTotal {
       }
     }
   }
-}`), c = `fragment GUEST_ORDER_FRAGMENT on CustomerOrder {
+}`), R = `fragment APPLIED_GIFT_CARDS_FRAGMENT on ApplyGiftCardToOrder {
+  __typename
+  code
+  applied_balance {
+    value
+    currency
+  }
+}`, T = `fragment GIFT_MESSAGE_FRAGMENT on GiftMessage {
+  __typename
+  from
+  to
+  message
+}`, c = `fragment GIFT_WRAPPING_FRAGMENT on GiftWrapping {
+  __typename
+  uid
+  design
+  image {
+    url
+  }
+  price {
+    value
+    currency
+  }
+}`, s = `fragment GUEST_ORDER_FRAGMENT on CustomerOrder {
+  printed_card_included
+  gift_receipt_included
+  gift_wrapping {
+    ...GIFT_WRAPPING_FRAGMENT
+  }
+  gift_message {
+    ...GIFT_MESSAGE_FRAGMENT
+  }
+  applied_gift_cards {
+    ...APPLIED_GIFT_CARDS_FRAGMENT
+  }
+  items_eligible_for_return {
+    ...ORDER_ITEM_DETAILS_FRAGMENT
+  }
   email
   id
   number
@@ -209,15 +288,12 @@ ${E}`, i = `fragment ORDER_SUMMARY_FRAGMENT on OrderTotal {
   token
   carrier
   shipping_method
-  printed_card_included
-  gift_receipt_included
   available_actions
   is_virtual
-  items_eligible_for_return {
-    ...ORDER_ITEM_DETAILS_FRAGMENT
-  }
-  returns {
-    ...RETURNS_FRAGMENT
+  admin_assisted_order
+  comments {
+    message
+    timestamp
   }
   payment_methods {
     name
@@ -228,6 +304,7 @@ ${E}`, i = `fragment ORDER_SUMMARY_FRAGMENT on OrderTotal {
   }
   shipments {
     id
+    number
     tracking {
       title
       number
@@ -242,6 +319,7 @@ ${E}`, i = `fragment ORDER_SUMMARY_FRAGMENT on OrderTotal {
       id
       product_sku
       product_name
+      quantity_shipped
       order_item {
         ...ORDER_ITEM_DETAILS_FRAGMENT
         ... on GiftCardOrderItem {
@@ -270,26 +348,145 @@ ${E}`, i = `fragment ORDER_SUMMARY_FRAGMENT on OrderTotal {
     ...ORDER_SUMMARY_FRAGMENT
   }
 }
-${_}
-${t}
-${r}
-${n}
-${a}
-${i}
 ${e}
-${u}
-${R}`;
+${R}
+${n}
+${r}
+${T}
+${c}
+${a}
+${E}
+${i}
+${t}
+${_}`, u = `fragment CUSTOMER_ORDER_FRAGMENT on CustomerOrder {
+  printed_card_included
+  gift_receipt_included
+  gift_wrapping {
+    ...GIFT_WRAPPING_FRAGMENT
+  }
+  gift_message {
+    ...GIFT_MESSAGE_FRAGMENT
+  }
+  applied_gift_cards {
+    ...APPLIED_GIFT_CARDS_FRAGMENT
+  }
+  items_eligible_for_return {
+    ...ORDER_ITEM_DETAILS_FRAGMENT
+  }
+  email
+  id
+  number
+  order_date
+  order_status_change_date
+  status
+  carrier
+  shipping_method
+  available_actions
+  is_virtual
+  admin_assisted_order
+  comments {
+    message
+    timestamp
+  }
+  payment_methods {
+    name
+    type
+  }
+  applied_coupons {
+    code
+  }
+  shipments {
+    id
+    number
+    tracking {
+      title
+      number
+      carrier
+    }
+    comments {
+      message
+      timestamp
+    }
+    items {
+      __typename
+      id
+      product_sku
+      product_name
+      quantity_shipped
+      order_item {
+        ...ORDER_ITEM_DETAILS_FRAGMENT
+        ... on GiftCardOrderItem {
+          ...GIFT_CARD_DETAILS_FRAGMENT
+          product {
+            ...PRODUCT_DETAILS_FRAGMENT
+          }
+        }
+      }
+    }
+  }
+  payment_methods {
+    name
+    type
+  }
+  shipping_address {
+    ...ADDRESS_FRAGMENT
+  }
+  billing_address {
+    ...ADDRESS_FRAGMENT
+  }
+  items {
+    ...ORDER_ITEM_FRAGMENT
+  }
+  total {
+    ...ORDER_SUMMARY_FRAGMENT
+  }
+}
+${e}
+${R}
+${n}
+${r}
+${T}
+${c}
+${a}
+${E}
+${i}
+${t}
+${_}`, m = `fragment PLACE_ORDER_FRAGMENT on PlaceOrderOutput {
+  errors {
+    code
+    message
+  }
+  orderV2 {
+    ...GUEST_ORDER_FRAGMENT
+  }
+}
+${s}`, l = `fragment PLACE_NEGOTIABLE_QUOTE_ORDER_FRAGMENT on PlaceNegotiableQuoteOrderOutputV2 {
+  errors {
+    code
+    message
+  }
+  order {
+    ...GUEST_ORDER_FRAGMENT
+  }
+}
+${s}`;
 export {
 e as ADDRESS_FRAGMENT,
-a as BUNDLE_ORDER_ITEM_DETAILS_FRAGMENT,
-E as DOWNLOADABLE_ORDER_ITEMS_FRAGMENT,
+R as APPLIED_GIFT_CARDS_FRAGMENT,
+n as BUNDLE_ORDER_ITEM_DETAILS_FRAGMENT,
+u as CUSTOMER_ORDER_FRAGMENT,
+d as DOWNLOADABLE_ORDER_ITEMS_FRAGMENT,
 r as GIFT_CARD_DETAILS_FRAGMENT,
-c as GUEST_ORDER_FRAGMENT,
-n as ORDER_ITEM_DETAILS_FRAGMENT,
-R as ORDER_ITEM_FRAGMENT,
+T as GIFT_MESSAGE_FRAGMENT,
+c as GIFT_WRAPPING_FRAGMENT,
+s as GUEST_ORDER_FRAGMENT,
+a as ORDER_ITEM_DETAILS_FRAGMENT,
+E as ORDER_ITEM_FRAGMENT,
 i as ORDER_SUMMARY_FRAGMENT,
+l as PLACE_NEGOTIABLE_QUOTE_ORDER_FRAGMENT,
+m as PLACE_ORDER_FRAGMENT,
 t as PRICE_DETAILS_FRAGMENT,
 _ as PRODUCT_DETAILS_FRAGMENT,
-T as REQUEST_RETURN_ORDER_FRAGMENT,
-u as RETURNS_FRAGMENT
+A as REQUEST_RETURN_ORDER_FRAGMENT,
+o as RETURNS_FRAGMENT
 };

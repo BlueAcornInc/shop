@@ -1,12 +1,8 @@
-import { getThemeConfig } from './theme-config.js';
-
-async function initTheme() {
-  const themeConfig = await getThemeConfig();
-  const rootElement = document.documentElement;
-
-  themeConfig.forEach((item) => {
-    rootElement.style.setProperty(item.key.trimStart().trimEnd(), item.value);
-  });
+// Let normal HTTP validation pick up published authoring changes between page views.
+const response = await fetch('/theme.json');
+if (response.ok) {
+  const { data = [] } = await response.json();
+  for (const { key, value } of data) {
+    if (key?.startsWith('--')) document.documentElement.style.setProperty(key.trim(), value);
+  }
 }
-
-initTheme();

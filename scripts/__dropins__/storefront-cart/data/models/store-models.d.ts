@@ -14,6 +14,7 @@
  * is strictly forbidden unless prior written permission is obtained
  * from Adobe.
  *******************************************************************/
+import { Price } from './cart-model';
 export interface StoreConfigModel {
     displayMiniCart: boolean;
     miniCartMaxItemsDisplay: number;
@@ -34,5 +35,13 @@ export interface StoreConfigModel {
         zeroTax: boolean;
     };
     useConfigurableParentThumbnail: boolean;
+    allowGiftWrappingOnOrder: boolean | null;
+    allowGiftWrappingOnOrderItems: boolean | null;
+    allowGiftMessageOnOrder: boolean | null;
+    allowGiftMessageOnOrderItems: boolean | null;
+    allowGiftReceipt: boolean;
+    allowPrintedCard: boolean;
+    printedCardPrice: Price;
+    cartGiftWrapping: string;
+    cartPrintedCard: string;
 }
-//# sourceMappingURL=store-models.d.ts.map

@@ -1,49 +1,67 @@
-/* eslint-disable import/prefer-default-export */
-/* eslint import/no-cycle: [2, { maxDepth: 1 }] */
-
 import { initializers } from '@dropins/tools/initializer.js';
 import { Image, provider as UI } from '@dropins/tools/components.js';
-import {
-  initialize,
-  setEndpoint,
-  setFetchGraphQlHeaders,
-  fetchProductData,
-} from '@dropins/storefront-pdp/api.js';
+import { initialize, setEndpoint, fetchProductData } from '@dropins/storefront-pdp/api.js';
+import { isAemAssetsEnabled, tryGenerateAemAssetsOptimizedUrl } from '@dropins/tools/lib/aem/assets.js';
 import { initializeDropin } from './index.js';
 import {
-  commerceEndpointWithQueryParams,
+  CS_FETCH_GRAPHQL,
+  fetchPlaceholders,
   getOptionsUIDsFromUrl,
-  getSkuFromUrl,
+  getProductSku,
+  IS_DA,
+  IS_EW,
   loadErrorPage,
+  preloadFile,
 } from '../commerce.js';
-import { getHeaders } from '../configs.js';
-import { fetchPlaceholders } from '../aem.js';
 
 export const IMAGES_SIZES = {
   width: 960,
   height: 1191,
 };
 
+/**
+ * Preloads PDP Dropins assets for optimal performance
+ */
+function preloadPDPAssets() {
+  // Preload PDP Dropins assets
+  preloadFile('/scripts/__dropins__/storefront-pdp/api.js', 'script');
+  preloadFile('/scripts/__dropins__/storefront-pdp/render.js', 'script');
+  preloadFile('/scripts/__dropins__/storefront-pdp/containers/ProductHeader.js', 'script');
+  preloadFile('/scripts/__dropins__/storefront-pdp/containers/ProductPrice.js', 'script');
+  preloadFile('/scripts/__dropins__/storefront-pdp/containers/ProductShortDescription.js', 'script');
+  preloadFile('/scripts/__dropins__/storefront-pdp/containers/ProductOptions.js', 'script');
+  preloadFile('/scripts/__dropins__/storefront-pdp/containers/ProductQuantity.js', 'script');
+  preloadFile('/scripts/__dropins__/storefront-pdp/containers/ProductDescription.js', 'script');
+  preloadFile('/scripts/__dropins__/storefront-pdp/containers/ProductAttributes.js', 'script');
+  preloadFile('/scripts/__dropins__/storefront-pdp/containers/ProductGallery.js', 'script');
+}
+
 await initializeDropin(async () => {
-  // Set Fetch Endpoint (Service)
-  setEndpoint(await commerceEndpointWithQueryParams());
+  // Inherit Fetch GraphQL Instance (Catalog Service)
+  setEndpoint(CS_FETCH_GRAPHQL);
 
-  // Set Fetch Headers (Service)
-  setFetchGraphQlHeaders({
-    ...(await getHeaders('cs')),
-    'Content-Type': 'application/json',
-  });
+  // Preload PDP assets immediately when this module is imported
+  preloadPDPAssets();
 
-  const sku = getSkuFromUrl();
+  // Fetch product data
+  const sku = getProductSku();
   const optionsUIDs = getOptionsUIDsFromUrl();
+
+  if (!sku && !IS_DA && !IS_EW) {
+    return loadErrorPage();
+  }
 
   const [product, labels] = await Promise.all([
     fetchProductData(sku, { optionsUIDs, skipTransform: true }).then(preloadImageMiddleware),
-    fetchPlaceholders(),
+    fetchPlaceholders('placeholders/pdp.json'),
   ]);
 
-  if (!product?.sku) {
-    return loadErrorPage();
+  // Earlier Catalog Service exports omit empty option arrays. The PDP drop-in
+  // expects both arrays even when a product only has dropdown selections.
+  const options = product?.attributes?.find((attr) => attr.name === 'ac_customizable_options')?.value;
+  if (options && typeof options === 'object') {
+    if (Array.isArray(options.selectable) && options.shopperInput == null) options.shopperInput = [];
+    if (Array.isArray(options.shopperInput) && options.selectable == null) options.selectable = [];
   }
 
   const langDefinitions = {
@@ -73,12 +91,23 @@ async function preloadImageMiddleware(data) {
   const image = data?.images?.[0]?.url?.replace(/^https?:/, '');
 
   if (image) {
+    let url = image;
+    let imageParams = {
+      ...IMAGES_SIZES,
+    };
+    if (isAemAssetsEnabled()) {
+      url = tryGenerateAemAssetsOptimizedUrl(image, data.sku, {});
+      imageParams = {
+        ...imageParams,
+        crop: undefined,
+        fit: undefined,
+        auto: undefined,
+      };
+    }
     await UI.render(Image, {
-      src: image,
+      src: url,
       ...IMAGES_SIZES.mobile,
-      params: {
-        ...IMAGES_SIZES,
-      },
+      params: imageParams,
       loading: 'eager',
     })(document.createElement('div'));
   }

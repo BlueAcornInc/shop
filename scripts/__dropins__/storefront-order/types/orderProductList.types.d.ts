@@ -1,11 +1,34 @@
+/********************************************************************
+ * ADOBE CONFIDENTIAL
+ *
+ *  Copyright 2024 Adobe
+ *  All Rights Reserved.
+ *
+ * NOTICE:  All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ *******************************************************************/
+import { SlotProps } from '@dropins/tools/lib';
 import { OrderDataModel, OrderItemModel } from '../data/models';
-
+import { ImageProps } from '@dropins/tools/components';
 type options = Record<string, string | number | boolean>;
 export type TaxTypes = {
     taxIncluded: boolean;
     taxExcluded: boolean;
 };
 export interface OrderProductListProps {
+    slots?: {
+        Footer: SlotProps;
+        CartSummaryItemImage?: SlotProps<{
+            data: OrderItemModel;
+            defaultImageProps: ImageProps;
+        }>;
+    };
     orderData?: OrderDataModel;
     className?: string;
     withHeader?: boolean;
@@ -19,6 +42,13 @@ export interface OrderProductListContentProps extends Omit<OrderProductListProps
     loading: boolean;
 }
 export interface CartSummaryItemProps {
+    slots?: {
+        Footer: SlotProps;
+        CartSummaryItemImage?: SlotProps<{
+            data: OrderItemModel;
+            defaultImageProps: ImageProps;
+        }>;
+    };
     placeholderImage?: string;
     disabledIncrementer?: boolean;
     loading: boolean;
@@ -30,7 +60,6 @@ export interface CartSummaryItemProps {
     showConfigurableOptions?: (options: options | {}) => options;
     routeProductDetails?: (product: any) => string;
 }
-export interface UseOrderProductListProps extends Omit<OrderProductListProps, 'className' | 'withHeader' | 'showConfigurableOptions'> {
+export interface UseOrderProductListProps extends Omit<OrderProductListProps, 'className' | 'withHeader' | 'showConfigurableOptions' | 'slots'> {
 }
 export {};
-//# sourceMappingURL=orderProductList.types.d.ts.map

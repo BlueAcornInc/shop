@@ -13,6 +13,7 @@
  * is strictly forbidden unless prior written permission is obtained
  * from Adobe.
  *******************************************************************/
+import { OrderCommentItem } from '../orderComments.types';
 export type QueryType = 'orderData';
 export interface UserAddressesProps {
     city?: string;
@@ -59,6 +60,8 @@ export interface MoneyProps {
 }
 interface GrandTotalProps extends MoneyProps {
 }
+interface GrandTotalExclTaxProps extends MoneyProps {
+}
 interface SubtotalProps extends MoneyProps {
 }
 interface TotalTaxProps extends MoneyProps {
@@ -76,14 +79,24 @@ export interface DiscountProps {
     amount: MoneyProps;
     label: string;
 }
+export interface TotalGiftOptionsProps {
+    gift_wrapping_for_items: MoneyProps;
+    gift_wrapping_for_items_incl_tax: MoneyProps;
+    gift_wrapping_for_order_incl_tax: MoneyProps;
+    gift_wrapping_for_order: MoneyProps;
+    printed_card: MoneyProps;
+    printed_card_incl_tax: MoneyProps;
+}
 export interface TotalProps {
     total_giftcard?: MoneyProps;
     grand_total?: GrandTotalProps;
+    grand_total_excl_tax?: GrandTotalExclTaxProps;
     subtotal?: SubtotalProps;
     taxes?: TaxDetailProps[];
     total_tax?: TotalTaxProps;
     total_shipping?: TotalShippingProps;
     discounts?: DiscountProps[];
+    gift_options: TotalGiftOptionsProps;
 }
 interface InvoiceItemInterface {
 }
@@ -92,10 +105,7 @@ interface InvoiceProps {
     number?: string;
     total?: TotalProps;
     items?: InvoiceItemInterface[];
-    comments?: {
-        message: string;
-        timestamp: string;
-    }[];
+    comments?: OrderCommentItem[];
 }
 export interface GiftMessageProps {
     form: string;
@@ -103,14 +113,12 @@ export interface GiftMessageProps {
     to: string;
 }
 export interface GiftWrappingProps {
-    gift_wrapping: {
-        design: string;
-        price: MoneyProps;
-        uid: string;
-        image: {
-            url: string;
-            label: string;
-        };
+    design: string;
+    price: MoneyProps;
+    uid: string;
+    image: {
+        url: string;
+        label: string;
     };
 }
 export interface giftCardProps {
@@ -185,10 +193,7 @@ export interface ShipmentsProps {
         number: string;
         title: string;
     }[];
-    comments: {
-        message: string;
-        timestamp: string;
-    }[];
+    comments: OrderCommentItem[];
     items: {
         id: string;
         product_sku: string;
@@ -245,9 +250,11 @@ export interface OrderProps {
     number: string;
     order_date: string;
     printed_card_included: boolean;
+    admin_assisted_order?: number;
     applied_coupons: {
         code: string;
     }[];
+    comments?: OrderCommentItem[];
     returns: {
         __typename: string;
         items: ReturnsItemsProps[];
@@ -262,6 +269,10 @@ export interface OrderProps {
     shipping_address: UserAddressesProps;
     billing_address: UserAddressesProps;
     total?: TotalProps;
+    applied_gift_cards: {
+        code: string;
+        applied_balance: MoneyProps;
+    }[];
 }
 export interface ErrorProps {
     errors?: {
@@ -289,4 +300,3 @@ export interface OrderByNumberResponse extends OrdersResponse {
 }
 export type ResponseData<T extends QueryType> = T extends 'orderData' | 'orderSummary' | 'orderStatus' ? OrderByNumberResponse : never;
 export {};
-//# sourceMappingURL=getOrderDetails.types.d.ts.map

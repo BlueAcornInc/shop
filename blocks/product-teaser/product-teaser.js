@@ -1,5 +1,6 @@
 import { readBlockConfig } from '../../scripts/aem.js';
-import { performCatalogServiceQuery, renderPrice, mapProductAcdl } from '../../scripts/commerce.js';
+import { CS_FETCH_GRAPHQL } from '../../scripts/commerce.js';
+import { renderPrice, mapProductAcdl } from '../../scripts/shop-product.js';
 
 const productTeaserQuery = `query productTeaser($sku: String!) {
   products(skus: [$sku]) {
@@ -117,7 +118,12 @@ function renderProduct(product, config, block) {
     </div>
   `);
 
-  fragment.querySelector('.image').appendChild(renderImage(product.images[0], 250));
+  const image = product.images?.[0] || { url: config['fallback-image'], label: product.name };
+  if (image?.url) {
+    fragment.querySelector('.image').appendChild(renderImage(image, 250));
+  } else {
+    fragment.querySelector('.image').remove();
+  }
 
   const addToCartButton = fragment.querySelector('.add-to-cart');
   if (addToCartButton) {
@@ -144,14 +150,14 @@ export default async function decorate(block) {
 
   renderPlaceholder(config, block);
 
-  const { products } = await performCatalogServiceQuery(productTeaserQuery, {
-    sku: config.sku,
-  });
+  const { data } = await CS_FETCH_GRAPHQL.fetchGraphQl(productTeaserQuery, { variables: { sku: config.sku } });
+  const products = data?.products;
   if (!products || !products.length > 0 || !products[0].sku) {
     return;
   }
   const [product] = products;
-  product.images = product.images.map((image) => ({ ...image, url: image.url.replace(/^https?:/, '') }));
+  product.images = (product.images || []).filter((image) => image?.url)
+    .map((image) => ({ ...image, url: image.url.replace(/^https?:/, '') }));
 
   renderProduct(product, config, block);
 }
