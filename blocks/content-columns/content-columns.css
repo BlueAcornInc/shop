@@ -1,4 +1,4 @@
-/*Variables*/
+/* Variables */
 :root, .dropin-design {
     --content-columns-row-bg: #F6F9FB;
     --content-columns-image-radius: var(--shape-border-radius-2);
@@ -65,8 +65,8 @@ main > .section > div.content-columns-wrapper {
     }
 }
 
-/*Mobile*/
-@media (width < 990px) {
+/* Mobile */
+@media not all and (min-width: 990px) {
     .content-columns {
         &.full-width-buttons-mobile .button {
             width: 100%;
@@ -74,8 +74,8 @@ main > .section > div.content-columns-wrapper {
     }
 }
 
-/*Desktop*/
-@media (width >= 900px) {
+/* Desktop */
+@media (min-width: 900px) {
     .content-columns-row-wrapper {
         flex-direction: row;
         padding: 0 var(--spacing-medium);

@@ -1,9 +1,11 @@
 // Drop-in Tools
 import { events } from '@dropins/tools/event-bus.js';
+import { getConfigValue } from '@dropins/tools/lib/aem/configs.js';
 import { getCookie } from '@dropins/tools/lib.js';
 
 import { tryRenderAemAssetsImage } from '@dropins/tools/lib/aem/assets.js';
 import { getMetadata } from '../../scripts/aem.js';
+import { getShopCategories } from '../../scripts/shop-config.js';
 import { loadFragment } from '../fragment/fragment.js';
 import {
   fetchPlaceholders,
@@ -166,6 +168,32 @@ function setupSubmenu(navSection) {
   }
 }
 
+// Older Shop nav documents leave the category section empty. Use the same
+// catalog paths as the original storefront and preserve explicitly authored navigation.
+async function populateShopCategories(section) {
+  const source = getConfigValue('shop-navigation-source');
+  if (!source || section.textContent.trim() || section.querySelector('a')) return;
+  const categories = await getShopCategories(source);
+  if (!categories.length) return;
+  const makeList = (items) => {
+    const list = document.createElement('ul');
+    items.forEach(({ name, url, children }) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = rootLink(`/${url}`);
+      link.textContent = name;
+      item.append(link);
+      if (children?.length) item.append(makeList(children));
+      list.append(item);
+    });
+    return list;
+  };
+  const wrapper = document.createElement('div');
+  wrapper.className = 'default-content-wrapper';
+  wrapper.append(makeList(categories));
+  section.append(wrapper);
+}
+
 /**
  * loads and decorates the header, mainly the nav
  * @param {Element} block The header block element
@@ -186,12 +214,12 @@ export default async function decorate(block) {
   block.textContent = '';
   const nav = document.createElement('nav');
   nav.id = 'nav';
-  while (fragment.firstElementChild) nav.append(fragment.firstElementChild);
+  if (fragment) nav.append(...fragment.children);
 
   const classes = ['brand', 'sections', 'tools'];
   classes.forEach((c, i) => {
-    const section = nav.children[i];
-    if (section) section.classList.add(`nav-${c}`);
+    const section = nav.children[i] ?? nav.appendChild(document.createElement('div'));
+    section.classList.add(`nav-${c}`);
   });
 
   const navBrand = nav.querySelector('.nav-brand');
@@ -201,7 +229,17 @@ export default async function decorate(block) {
     brandLink.closest('.button-container').className = '';
   }
 
+  const picture = navBrand.querySelector('picture');
+  if (picture && !picture.closest('a')) {
+    const homeLink = document.createElement('a');
+    homeLink.href = rootLink('/');
+    homeLink.setAttribute('aria-label', labels.Global?.Home ?? 'Home');
+    picture.replaceWith(homeLink);
+    homeLink.append(picture);
+  }
+
   const navSections = nav.querySelector('.nav-sections');
+  await populateShopCategories(navSections);
   if (navSections) {
     navSections
       .querySelectorAll(':scope .default-content-wrapper > ul > li')

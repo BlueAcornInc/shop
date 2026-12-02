@@ -1,4 +1,3 @@
-import { readBlockConfig as readShopMediaConfig } from '../../scripts/aem.js';
 import {
   InLineAlert,
   Icon,
@@ -26,6 +25,7 @@ import ProductAttributes from '@dropins/storefront-pdp/containers/ProductAttribu
 import ProductGallery from '@dropins/storefront-pdp/containers/ProductGallery.js';
 import ProductGiftCardOptions from '@dropins/storefront-pdp/containers/ProductGiftCardOptions.js';
 import ProductCustomizableOptions from '@dropins/storefront-pdp/containers/ProductCustomizableOptions.js';
+import { readBlockConfig as readShopMediaConfig } from '../../scripts/aem.js';
 
 // Libs
 import { rootLink, fetchPlaceholders } from '../../scripts/commerce.js';
@@ -330,13 +330,13 @@ export default async function decorate(block) {
   })($addToCart);
 
   if (product?.sku === media['fallback-sku'] && !product?.images?.length && media['fallback-image']) {
-    for (const gallery of [$gallery, $galleryMobile]) {
+    [$gallery, $galleryMobile].forEach((gallery) => {
       const image = document.createElement('img');
       image.src = media['fallback-image'];
       image.alt = product.name;
       image.className = 'shop-product-photo';
       gallery.replaceChildren(image);
-    }
+    });
   }
 
   // Lifecycle Events

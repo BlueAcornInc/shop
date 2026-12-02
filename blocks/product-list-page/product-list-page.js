@@ -15,6 +15,9 @@ import { tryRenderAemAssetsImage } from '@dropins/tools/lib/aem/assets.js';
 // Event Bus
 import { events } from '@dropins/tools/event-bus.js';
 // AEM
+import { getConfigValue } from '@dropins/tools/lib/aem/configs.js';
+import { getShopCategories } from '../../scripts/shop-config.js';
+import { getProperty } from '../../scripts/shop-legacy-api.js';
 import { readBlockConfig } from '../../scripts/aem.js';
 import { fetchPlaceholders, getProductLink } from '../../scripts/commerce.js';
 import { getSearchStateFromUrl, applySearchStateToUrl } from './search-url.js';
@@ -27,6 +30,18 @@ export default async function decorate(block) {
   const labels = await fetchPlaceholders();
 
   const config = readBlockConfig(block);
+  const categorySource = getConfigValue('shop-navigation-source');
+  if (!config.urlpath && categorySource && Object.hasOwn(config, 'category')) {
+    const path = window.location.pathname.replace(/^\/|\/$/g, '');
+    const categories = await getShopCategories(categorySource);
+    const name = getProperty(categories, 'name', { url: path });
+    if (name) {
+      config.urlpath = path;
+      document.title = name;
+      const heading = block.closest('.section')?.querySelector('h2');
+      if (heading) heading.textContent = name;
+    }
+  }
   const pageSize = parseInt(config.pagesize, 10) || 9;
 
   const fragment = document.createRange().createContextualFragment(`

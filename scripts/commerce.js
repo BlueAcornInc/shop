@@ -578,7 +578,8 @@ export async function getConfigFromSession() {
 
     const parsedConfig = JSON.parse(configJSON);
     if (
-      !parsedConfig[':expiry']
+      parsedConfig[':shop-config-version'] !== 12
+      || !parsedConfig[':expiry']
       || parsedConfig[':expiry'] < Math.round(Date.now() / 1000)
     ) {
       throw new Error('Config expired');
@@ -592,6 +593,7 @@ export async function getConfigFromSession() {
       const { getShopConfig } = await import('./shop-config.js');
       configJSON = await getShopConfig();
     }
+    configJSON[':shop-config-version'] = 12;
     configJSON[':expiry'] = Math.round(Date.now() / 1000) + 7200;
     window.sessionStorage.setItem('config', JSON.stringify(configJSON));
     return configJSON;
@@ -877,10 +879,10 @@ export function decorateSections(main) {
     const metadata = section.querySelector(':scope > .section-metadata');
     if (metadata) {
       const { style } = readBlockConfig(metadata);
-      for (const item of (style || '').split(',')) {
+      (style || '').split(',').forEach((item) => {
         const className = item.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-');
         if (className) section.classList.add(className);
-      }
+      });
       metadata.remove();
     }
     const wrappers = [];
@@ -926,5 +928,11 @@ export function buildPDPBlock(main) {
 }
 
 // Retained entry points for Shop's authored PLP, wishlist and tracking integrations.
-export { getProperty, getSignInToken, performCatalogServiceQuery, performMonolithGraphQLQuery, priceFieldsFragment } from './shop-legacy-api.js';
+export {
+  getProperty,
+  getSignInToken,
+  performCatalogServiceQuery,
+  performMonolithGraphQLQuery,
+  priceFieldsFragment,
+} from './shop-legacy-api.js';
 export { renderPrice, mapProductAcdl } from './shop-product.js';

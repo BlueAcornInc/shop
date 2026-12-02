@@ -5,6 +5,8 @@
 #                     AEM_TOKEN_ADYEN; required once EDS site auth is on
 name = "shop-edge"
 main = "worker.js"
+# Retain FRONT_DOOR_* bindings when a different host is updated or the Worker is redeployed.
+keep_vars = true
 compatibility_date = "2025-11-24"
 
 # apps.blueacornici.shop/* and staging.blueacornici.shop/* also have routes

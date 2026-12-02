@@ -58,10 +58,15 @@ await initializeDropin(async () => {
 
   // Earlier Catalog Service exports omit empty option arrays. The PDP drop-in
   // expects both arrays even when a product only has dropdown selections.
-  const options = product?.attributes?.find((attr) => attr.name === 'ac_customizable_options')?.value;
+  const options = product?.attributes
+    ?.find((attr) => attr.name === 'ac_customizable_options')?.value;
   if (options && typeof options === 'object') {
-    if (Array.isArray(options.selectable) && options.shopperInput == null) options.shopperInput = [];
-    if (Array.isArray(options.shopperInput) && options.selectable == null) options.selectable = [];
+    if (Array.isArray(options.selectable) && options.shopperInput == null) {
+      options.shopperInput = [];
+    }
+    if (Array.isArray(options.shopperInput) && options.selectable == null) {
+      options.selectable = [];
+    }
   }
 
   const langDefinitions = {

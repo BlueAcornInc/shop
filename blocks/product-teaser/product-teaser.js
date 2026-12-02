@@ -150,7 +150,9 @@ export default async function decorate(block) {
 
   renderPlaceholder(config, block);
 
-  const { data } = await CS_FETCH_GRAPHQL.fetchGraphQl(productTeaserQuery, { variables: { sku: config.sku } });
+  const { data } = await CS_FETCH_GRAPHQL.fetchGraphQl(productTeaserQuery, {
+    variables: { sku: config.sku },
+  });
   const products = data?.products;
   if (!products || !products.length > 0 || !products[0].sku) {
     return;

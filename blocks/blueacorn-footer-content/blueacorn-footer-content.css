@@ -1,5 +1,5 @@
 :root, .dropin-design {
-    --footer-color: #FFFFFF;
+    --footer-color: #FFF;
     --footer-border-color: #3F4B66;
 }
 
@@ -20,34 +20,6 @@
 
 .footer-logo {
     text-align: center;
-}
-
-.footer-links {
-    padding: 0;
-    border-top: 1px solid var(--footer-border-color);
-    margin: var(--spacing-medium) 0;
-
-    .footer-links-column {
-        padding: 0;
-        margin: var(--spacing-medium) 0;
-
-        li {
-            display: block;
-            margin-bottom: var(--spacing-small);
-
-            &:last-child {
-                margin-bottom: 0;
-            }
-        }
-
-        a,
-        a:visited {
-            color: var(--footer-color);
-            line-height: var(--spacing-medium);
-            font-weight: 300;
-            font-size: 1.4rem;
-        }
-    }
 }
 
 .footer-social {
@@ -89,7 +61,6 @@
     margin: var(--spacing-medium) 0;
     border-top: 1px solid var(--footer-border-color);
     border-bottom: 1px solid var(--footer-border-color);
-    margin: var(--spacing-medium) 0;
 
     li {
         display: block;
@@ -109,7 +80,7 @@
 
         span {
             border: 0;
-            clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
             height: 1px;
             margin: -1px;
             overflow: hidden;
@@ -146,7 +117,35 @@
     }
 }
 
-@media (width >= 900px) {
+.footer-links {
+    padding: 0;
+    border-top: 1px solid var(--footer-border-color);
+    margin: var(--spacing-medium) 0;
+
+    .footer-links-column {
+        padding: 0;
+        margin: var(--spacing-medium) 0;
+
+        li {
+            display: block;
+            margin-bottom: var(--spacing-small);
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        a,
+        a:visited {
+            color: var(--footer-color);
+            line-height: var(--spacing-medium);
+            font-weight: 300;
+            font-size: 1.4rem;
+        }
+    }
+}
+
+@media (min-width: 900px) {
     .footer-content, .blueacorn-footer-content {
         display: flex;
         padding: 80px var(--spacing-medium);
@@ -197,3 +196,14 @@
     }
 }
 
+
+/* The branded block sets its own width and padding. Let its copyright bar
+   span the viewport instead of nesting both inside the default footer gutter. */
+footer .footer > div:has(.blueacorn-footer-content) {
+    max-width: none;
+    padding: 0;
+}
+
+footer .blueacorn-footer-content-wrapper + .default-content-wrapper p {
+    text-align: center;
+}
