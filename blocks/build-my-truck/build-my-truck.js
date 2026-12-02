@@ -3,7 +3,7 @@ const product = {
   name: 'WP 3200 Electric Pallet Jack',
   image: 'https://www.crown.com/content/dam/crown/images/forklift-series/hero/wp-hero-truckImage.png',
 };
-const options = {
+export const options = {
   forks: { label: 'Fork length', values: Object.fromEntries(['33.6', '45.6', '57.6', '63.6', '69.6'].map((n) => [n, `${n} in`])) },
   power: {
     label: 'Power',
