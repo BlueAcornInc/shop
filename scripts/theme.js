@@ -2,7 +2,7 @@
 const response = await fetch('/theme.json');
 if (response.ok) {
   const { data = [] } = await response.json();
-  for (const { key, value } of data) {
+  data.forEach(({ key, value }) => {
     if (key?.startsWith('--')) document.documentElement.style.setProperty(key.trim(), value);
-  }
+  });
 }

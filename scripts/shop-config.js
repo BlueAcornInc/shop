@@ -8,7 +8,7 @@ export async function getShopConfig() {
   if (!response.ok) throw Error(`Shop configuration unavailable: ${response.status}`);
   const { data } = await response.json();
   const config = {};
-  for (const { key, value } of data) {
+  data.forEach(({ key, value }) => {
     const path = key.replace(/^commerce\.headers\./, 'headers.').split('.');
     const leaf = path.pop();
     const parent = path.reduce((node, part) => {
@@ -16,8 +16,8 @@ export async function getShopConfig() {
       return node[part];
     }, config);
     parent[leaf] = value;
-  }
-  const headers = config.headers;
+  });
+  const { headers } = config;
   if (headers && !headers.all) headers.all = { Store: headers.cart?.Store || headers.cs?.['Magento-Store-View-Code'] || 'default' };
   return { public: { default: config } };
 }

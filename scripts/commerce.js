@@ -877,10 +877,10 @@ export function decorateSections(main) {
     const metadata = section.querySelector(':scope > .section-metadata');
     if (metadata) {
       const { style } = readBlockConfig(metadata);
-      for (const item of (style || '').split(',')) {
+      (style || '').split(',').forEach((item) => {
         const className = item.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-');
         if (className) section.classList.add(className);
-      }
+      });
       metadata.remove();
     }
     const wrappers = [];
@@ -926,5 +926,11 @@ export function buildPDPBlock(main) {
 }
 
 // Retained entry points for Shop's authored PLP, wishlist and tracking integrations.
-export { getProperty, getSignInToken, performCatalogServiceQuery, performMonolithGraphQLQuery, priceFieldsFragment } from './shop-legacy-api.js';
+export {
+  getProperty,
+  getSignInToken,
+  performCatalogServiceQuery,
+  performMonolithGraphQLQuery,
+  priceFieldsFragment,
+} from './shop-legacy-api.js';
 export { renderPrice, mapProductAcdl } from './shop-product.js';

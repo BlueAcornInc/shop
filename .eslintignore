@@ -9,3 +9,11 @@ scripts/commerce-events-collector.js
 scripts/commerce-events-sdk.js
 plugins/
 cypress/
+
+# Third-party bundles shipped with Shop.
+scripts/htm.js
+scripts/leaflet/
+scripts/widgets/
+
+# The edge runtime has a separate Node test suite.
+tools/edge/

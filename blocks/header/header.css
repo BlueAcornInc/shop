@@ -357,6 +357,7 @@ header nav .nav-sections .authCombineNavElement button {
 
 header nav .nav-tools button.nav-cart-button {
   --nav-tool-icon: url('../../icons/cart.svg');
+
   background-repeat: no-repeat;
   background-position: center;
   position: relative;
@@ -402,6 +403,7 @@ header nav .nav-tools .nav-cart-status {
 
 header nav .nav-tools button.nav-wishlist-button {
   --nav-tool-icon: url('../../icons/heart.svg');
+
   background-repeat: no-repeat;
   background-position: center;
   position: relative;
@@ -409,7 +411,9 @@ header nav .nav-tools button.nav-wishlist-button {
 
 header nav .nav-tools button.nav-search-button {
   font-size: 0;
+
   --nav-tool-icon: url('../../icons/search.svg');
+
   background-repeat: no-repeat;
   background-position: center;
 }
