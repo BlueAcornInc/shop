@@ -24,3 +24,7 @@ ZONE = "blueacornici.shop"
 SHOP_ROOT_ORIGIN = "main--shop--blueacorninc.aem.live"
 SHOP_ADYEN_ORIGIN = "main--adyen--blueacorninc.aem.live"
 SHOP_ADYEN_STAGING_ORIGIN = "staging--adyen--blueacorninc.aem.live"
+
+# Crown keeps its corporate Adobe sign-in and opens the same path on EDS.
+SHOP_CROWN_ORIGIN = "crown--scg-crown--blueacorninc.aem.live"
+SHOP_CROWN_AUTH = "adobe"

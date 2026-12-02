@@ -72,3 +72,13 @@ test('sends the per-site EDS token to the origin', async () => {
   assert.equal(fetched.headers.get('authorization'), 'token hlx_shop');
   assert.equal((await import('./worker.js')).siteFor('staging--adyen--blueacorninc.aem.live'), 'ADYEN');
 });
+
+test('Adobe-authenticated front door retains product paths and queries', async () => {
+  const origin = 'crown--scg-crown--blueacorninc.aem.live';
+  const settings = { ...env, SHOP_CROWN_ORIGIN: origin, SHOP_CROWN_AUTH: 'adobe' };
+  const url = 'https://crown.blueacornici.shop/products/sample/SKU?ref=demo';
+  const result = await handleRequest(new Request(url), settings);
+  assert.equal(result.status, 302);
+  assert.equal(result.headers.get('location'), `https://${origin}/products/sample/SKU?ref=demo`);
+  assert.equal((await handleRequest(new Request(url, { method: 'POST' }), settings)).status, 405);
+});
