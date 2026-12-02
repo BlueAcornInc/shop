@@ -80,7 +80,7 @@
 
         span {
             border: 0;
-            clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
             height: 1px;
             margin: -1px;
             overflow: hidden;
@@ -145,7 +145,7 @@
     }
 }
 
-@media (width >= 900px) {
+@media (min-width: 900px) {
     .footer-content {
         display: flex;
         padding: 80px var(--spacing-medium);

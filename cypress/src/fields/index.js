@@ -124,3 +124,59 @@ export const submitCancelOrderButton =
   '[data-testid="order-cancel-submit-button"]';
 export const cancellationReasonsModal =
   '[data-testid="order-cancellation-reasons-modal"]';
+
+export const termsAndConditionsCheckbox =
+  'input[name="default"][type="checkbox"]';
+
+// Gift card and options
+export const orderSummary = '.cart__order-summary';
+export const giftCardField = 'input[name="giftCardCode"]';
+export const giftOptionCardIncludedCheckBox =
+  'input[name="printedCardIncluded"]';
+export const giftOptionWrapCheckBox = 'input[name*="isGiftWrappingSelected"]';
+export const giftOptionRecipientName = 'input[name="recipientName"]';
+export const giftOptionSenderName = 'input[name="senderName"]';
+export const giftOptionMessage = 'textarea[name="message"]';
+export const giftOptionGiftReceiptIncluded =
+  'input[name="giftReceiptIncluded"]';
+  
+// Search
+export const searchIcon = '.nav-search-button';
+export const searchField = '#search';
+export const productListGrid = '.product-discovery-product-list__grid';
+export const productCard = '.dropin-product-item-card';
+export const productName = '.dropin-product-item-card__title';
+export const productPrice = '.dropin-product-item-card__price';
+export const productImage = '.dropin-product-item-card__image';
+
+// Customer Address
+
+export const fieldUserFirstName = 'input[name="firstName"]';
+export const fieldUserLastName = 'input[name="lastName"]';
+export const fieldUserStreet = 'input[name="street"]';
+export const fieldUserStreet2 = 'input[name="streetMultiline_2"]';
+export const fieldUserSelectCountry = 'select[name="countryCode"]';
+export const fieldUserTextRegion = 'input[name="region"]';
+export const fieldUserCity = 'input[name="city"]';
+export const fieldUserPhone = 'input[name="telephone"]';
+export const fieldUserPostCode = 'input[name="postcode"]';
+export const fieldUserVatId = 'input[name="vatId"]';
+export const authFormUserCheckBoxShipping = 'input[name="defaultShipping"]';
+export const authFormUserCheckBoxBilling = 'input[name="defaultBilling"]';
+
+export const fieldUserEmail = 'input[name="email"]';
+export const fieldUserNumber = 'input[name="number"]';
+export const submitButton = 'button[type="submit"]';
+
+// Order Comments
+export const orderCommentsContainer = '.order-order-comments-container';
+export const orderCommentsHeader = '.order-order-comments__header';
+export const orderCommentsItem = '.order-order-comments__item';
+export const orderCommentsText = '.order-order-comments__text';
+export const orderCommentsDate = '.order-order-comments__date';
+export const orderCommentsEmpty = '.order-order-comments--empty';
+export const orderCommentsEmptyState = '.order-order-comments__empty-state';
+
+// Cart line item promotion / discount rule labels (cart, mini-cart, checkout)
+export const cartItemPromotions = '.cart-item-promotions';
+export const cartItemPromotionLabel = '.cart-item-promotion-label';

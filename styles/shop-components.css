@@ -1,0 +1,167 @@
+/* Summit commerce patterns. Author the feature with a Columns block and select
+   the Shop feature style. Brand colors come from the site's theme sheet. */
+main .shop-breadcrumb {
+  padding-block: 14px;
+  margin: 0;
+  font-size: 14px;
+}
+
+main .shop-breadcrumb p {
+  margin: 0;
+}
+
+main .shop-breadcrumb a {
+  color: inherit;
+}
+
+header .nav-wrapper nav {
+  color: var(--shop-on-masthead, inherit);
+  background: transparent;
+}
+
+header .nav-brand img {
+  display: block;
+  width: auto;
+  max-width: 132px;
+  max-height: 38px;
+  object-fit: contain;
+}
+
+header nav .nav-sections a, header nav .nav-tools > a, header nav .nav-tools > button {
+  color: inherit;
+}
+
+header nav .nav-sections :is(a:hover, a:focus-visible) {
+  color: var(--shop-accent, currentColor);
+}
+
+main .section:has(.shop-feature) {
+  margin-block: 0;
+  padding-block: 0;
+}
+
+main .columns.shop-feature > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  align-items: stretch;
+  background: var(--shop-masthead, #333);
+  color: var(--shop-on-masthead, white);
+}
+
+main .columns.shop-feature > div > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(28px, 4.8vw, 74px);
+  box-sizing: border-box;
+  order: 0;
+}
+
+main .columns.shop-feature h1 {
+  color: inherit;
+  font-size: clamp(38px, 4.3vw, 68px);
+  line-height: 1.03;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -.035em;
+}
+
+main .columns.shop-feature p {
+  margin: 18px 0 0;
+  font-size: clamp(16px, 1.35vw, 21px);
+  line-height: 1.5;
+}
+
+main .columns.shop-feature p.button-container {
+  margin-block: 22px 0;
+}
+
+main .columns.shop-feature :is(picture, .columns-img-col, .columns-img-col p) {
+  display: block;
+  height: 100%;
+  margin: 0;
+}
+
+main .columns.shop-feature img {
+  display: block;
+  width: 100%;
+  height: clamp(290px, 30vw, 420px);
+  object-fit: cover;
+  object-position: 50% 52%;
+}
+
+main .product-teaser a.button, main .columns.shop-feature a.button {
+  display: inline-block;
+  background: var(--shop-accent,var(--theme-color-3));
+  color: var(--shop-cta-ink,#222);
+  border: 0;
+  padding: .8em 1.55em;
+  border-radius: var(--button-border-radius,24px);
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+main .shop-assortment {
+  padding-block: 32px 48px;
+  margin-block: 0;
+}
+
+main .shop-assortment h2 {
+  font-size: clamp(26px, 2.4vw, 38px);
+  margin: 0 0 22px;
+  letter-spacing: -.02em;
+}
+
+main .shop-assortment .product-teaser {
+  display: grid;
+  grid-template-columns: minmax(180px, 35%) 1fr;
+  align-items: center;
+  gap: 24px;
+  border: 1px solid #d9d9d6;
+  padding: 22px 30px;
+  margin: 0;
+}
+
+main .shop-assortment .product-teaser .image img {
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+}
+
+main .shop-assortment .product-teaser .details {
+  padding: 0;
+}
+
+main .shop-assortment .product-teaser .details h1 {
+  font-size: clamp(20px,2vw,28px);
+  font-weight: 650;
+  margin: 0;
+}
+
+main .shop-assortment .product-teaser .price {
+  margin: 8px 0;
+}
+
+@media (max-width: 700px) {
+  main .columns.shop-feature > div, main .shop-assortment .product-teaser {
+    grid-template-columns: 1fr;
+  }
+
+  main .columns.shop-feature img {
+    height: 220px;
+  }
+
+  main .shop-assortment .product-teaser {
+    gap: 12px;
+    padding: 20px;
+  }
+}
+
+main .shop-product-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}

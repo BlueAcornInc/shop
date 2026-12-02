@@ -29,4 +29,8 @@ export * from './refreshCart';
 export { getPersistedCartData as getCartDataFromCache } from '../lib/persisted-data';
 export * from './applyCouponsToCart';
 export * from './publishShoppingCartViewEvent';
-//# sourceMappingURL=index.d.ts.map
+export * from './applyGiftCardToCart';
+export * from './removeGiftCardFromCart';
+export * from './setGiftOptionsOnCart';
+export * from './selectFreeGiftForCart';
+export * from './getAvailableFreeGiftsForCart';

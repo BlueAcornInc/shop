@@ -1,9 +1,24 @@
-import { AttributesFormModel, OrderDataModel, OrderItemModel } from '../data/models';
-import { InLineAlertProps, TaxTypes } from '.';
-import { SlotProps } from '@dropins/tools/types/elsie/src/lib';
+/********************************************************************
+ * ADOBE CONFIDENTIAL
+ *
+ *  Copyright 2024 Adobe
+ *  All Rights Reserved.
+ *
+ * NOTICE:  All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ *******************************************************************/
+import { AttributesFormModel, OrderDataModel, OrderItemModel } from '../data/models/index.js';
+import { InLineAlertProps, TaxTypes } from './index.js';
+import { SlotProps } from '@dropins/tools/lib';
+import { ImageProps } from '@dropins/tools/components';
 import { RefObject } from 'preact';
 import { MutableRefObject } from 'preact/compat';
-
 type options = Record<string, string | number | boolean>;
 export type StepsTypes = 'products' | 'attributes' | 'success' | 'error';
 type onSuccessTypes = {
@@ -15,9 +30,18 @@ type onSuccessTypes = {
 export interface CreateReturnProps {
     orderData?: OrderDataModel;
     slots?: {
+        Footer: SlotProps;
         ReturnOrderItem: SlotProps;
         ReturnFormActions: SlotProps<{
             handleChangeStep: (value: StepsTypes) => void;
+        }>;
+        ReturnReasonFormImage?: SlotProps<{
+            data: OrderItemModel;
+            defaultImageProps: ImageProps;
+        }>;
+        CartSummaryItemImage?: SlotProps<{
+            data: OrderItemModel;
+            defaultImageProps: ImageProps;
         }>;
     };
     className: string;
@@ -29,7 +53,12 @@ export interface CreateReturnProps {
 export interface ReturnOrderProductListProps {
     placeholderImage: string;
     slots?: {
+        Footer: SlotProps;
         ReturnOrderItem: SlotProps;
+        CartSummaryItemImage?: SlotProps<{
+            data: OrderItemModel;
+            defaultImageProps: ImageProps;
+        }>;
     };
     itemsEligibleForReturn: OrderItemModel[];
     loading: boolean;
@@ -46,6 +75,10 @@ export interface ReturnReasonFormProps {
     slots?: {
         ReturnFormActions: SlotProps<{
             handleChangeStep: (value: StepsTypes) => void;
+        }>;
+        ReturnReasonFormImage?: SlotProps<{
+            data: OrderItemModel;
+            defaultImageProps: ImageProps;
         }>;
     };
     formsRef: MutableRefObject<RefObject<HTMLFormElement>[]>;
@@ -68,4 +101,3 @@ export interface UseCreateReturn {
     handleSetInLineAlert: (value?: InLineAlertProps) => void;
 }
 export {};
-//# sourceMappingURL=createReturn.types.d.ts.map

@@ -1,10 +1,10 @@
-@import url('./blueacorn/variables.css');
-@import url('./blueacorn/forms.css');
-@import url('./blueacorn/typography.css');
-@import url('./blueacorn/buttons.css');
-@import url('./blueacorn/main.css');
-@import url('./blueacorn/blocks.css');
-@import url('./blueacorn/utils.css');
+@import './blueacorn/variables.css';
+@import './blueacorn/forms.css';
+@import './blueacorn/typography.css';
+@import './blueacorn/buttons.css';
+@import './blueacorn/main.css';
+@import './blueacorn/blocks.css';
+@import './blueacorn/utils.css';
 
 :root {
   --white-font-color: var(--color-neutral-50);
@@ -19,17 +19,6 @@ footer.footer-wrapper {
     display: none;
   }
 
-  .default-content-wrapper {
-    max-width: unset;
-    background-color: var(--theme-color-2);
-    padding: 1.6rem 0;
-
-    p {
-      margin: 0;
-      color: var(--color-neutral-50);
-    }
-  }
-
   .columns.block {
     max-width: var(--screen-max-width);
     padding: 0 6rem;
@@ -40,6 +29,7 @@ footer.footer-wrapper {
     }
 
     >div>div {
+
       display: flex;
       align-items: center;
     }
@@ -64,6 +54,17 @@ footer.footer-wrapper {
     /* copyright, last child of footer columns */
     >:last-child {
       text-align: center;
+    }
+  }
+
+  .default-content-wrapper {
+    max-width: unset;
+    background-color: var(--theme-color-2);
+    padding: 1.6rem 0;
+
+    p {
+      margin: 0;
+      color: var(--color-neutral-50);
     }
   }
 

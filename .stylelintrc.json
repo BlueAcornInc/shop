@@ -1,6 +1,7 @@
 {
   "extends": ["stylelint-config-standard"],
-  "ignoreFiles": [
-    "styles/lazy-styles.css"
-  ]
+  "rules": {
+    "media-feature-range-notation": "prefix",
+    "selector-class-pattern": null
+  }
 }

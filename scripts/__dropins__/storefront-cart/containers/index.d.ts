@@ -22,4 +22,7 @@ export * from './OrderSummary';
 export * from './EmptyCart';
 export * from './Coupons';
 export * from './OrderSummaryLine';
-//# sourceMappingURL=index.d.ts.map
+export * from './GiftCards';
+export * from './GiftOptions';
+export * from './CartSummaryTable';
+export * from './FreeGiftSelection';

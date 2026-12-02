@@ -1,35 +1,65 @@
-/* eslint-disable import/extensions */
 const fs = require('fs');
 const path = require('path');
-const { dependencies } = require('./package.json');
+
+const { dependencies } = JSON.parse(fs.readFileSync('./package.json', 'utf8'));
+
+// Refresh Summit's packaged assets while retaining the storefront's runtime adapters.
+const summit = path.join('node_modules', '@blueacorn', 'aem-commerce-theme-summit', 'src', 'styles');
+fs.copyFileSync(path.join(summit, 'blue-acorn-ici-theme.css'), 'styles/blue-acorn-ici-theme.css');
+fs.cpSync(path.join(summit, 'blueacorn'), 'styles/blueacorn', { recursive: true });
 
 // Define the dropins folder
 const dropinsDir = path.join('scripts', '__dropins__');
 
-// Ensure the dropins folder exists (don't wipe it — see below).
+// Remove existing dropins folder
+if (fs.existsSync(dropinsDir)) {
+  fs.rmSync(dropinsDir, { recursive: true });
+}
+
+// Create scripts/__dropins__ directory if not exists
 fs.mkdirSync(dropinsDir, { recursive: true });
 
-// Copy each @dropins/* package that's both in node_modules AND declared in
-// package.json dependencies. Only the TARGET subdirectory of each is wiped
-// before re-copy — dropins NOT in node_modules (e.g. vendored ones like
-// storefront-search, which JFrog's bac-npm-remote doesn't carry) stay put.
-// The old behavior of rm-rf'ing the entire dropins dir clobbered those
-// every install.
+// Verify installed @dropins/* versions match package-lock.json before vendoring.
+// A mismatch means node_modules is stale and copying would ship wrong code.
+const packageLock = JSON.parse(fs.readFileSync('./package-lock.json', 'utf8'));
+const versionMismatches = [];
+
+fs.readdirSync('node_modules/@dropins', { withFileTypes: true }).forEach((entry) => {
+  const pkgName = `@dropins/${entry.name}`;
+  if (!entry.isDirectory() || !dependencies[pkgName]) return;
+
+  const installedPkgPath = path.join('node_modules', '@dropins', entry.name, 'package.json');
+  if (!fs.existsSync(installedPkgPath)) return;
+
+  const installedVersion = JSON.parse(fs.readFileSync(installedPkgPath, 'utf8')).version;
+  const lockEntry = packageLock.packages[`node_modules/${pkgName}`];
+  if (lockEntry && lockEntry.version && installedVersion !== lockEntry.version) {
+    versionMismatches.push({ pkgName, installedVersion, expected: lockEntry.version });
+  }
+});
+
+if (versionMismatches.length > 0) {
+  console.error('\n🚨 Drop-in version mismatch detected!\n');
+  console.error('The following packages in node_modules do not match package-lock.json:');
+  versionMismatches.forEach(({ pkgName, installedVersion, expected }) => {
+    console.error(`  ${pkgName}: installed ${installedVersion}, expected ${expected}`);
+  });
+  console.error('\nRun "rm -rf node_modules && npm install" to fix this.\n');
+  process.exit(1);
+}
+
+// Copy specified files from node_modules/@dropins to scripts/__dropins__
 fs.readdirSync('node_modules/@dropins', { withFileTypes: true }).forEach((file) => {
+  // Skip if package is not in package.json dependencies / skip devDependencies
   if (!dependencies[`@dropins/${file.name}`]) {
     return;
   }
 
+  // Skip if is not folder
   if (!file.isDirectory()) {
     return;
   }
-
-  const target = path.join(dropinsDir, file.name);
-  if (fs.existsSync(target)) {
-    fs.rmSync(target, { recursive: true });
-  }
-
-  fs.cpSync(path.join('node_modules', '@dropins', file.name), target, {
+  fs.cpSync(path.join('node_modules', '@dropins', file.name), path.join(dropinsDir, file.name), {
     recursive: true,
     filter: (src) => (!src.endsWith('package.json')),
   });
@@ -39,32 +69,11 @@ fs.readdirSync('node_modules/@dropins', { withFileTypes: true }).forEach((file) 
 [
   { from: '@adobe/magento-storefront-event-collector/dist/index.js', to: 'commerce-events-collector.js' },
   { from: '@adobe/magento-storefront-events-sdk/dist/index.js', to: 'commerce-events-sdk.js' },
+  { from: '@adobe/adobe-client-data-layer/dist/adobe-client-data-layer.min.js', to: 'acdl/adobe-client-data-layer.min.js' },
+  { from: '@adobe/adobe-client-data-layer/dist/adobe-client-data-layer.min.js.map', to: 'acdl/adobe-client-data-layer.min.js.map' },
 ].forEach((file) => {
   fs.copyFileSync(path.resolve(__dirname, 'node_modules', file.from), path.resolve(__dirname, 'scripts', file.to));
 });
-
-// Install @blueacorn/aem-commerce-theme-summit into EDS-served paths
-const themeRoot = path.join('node_modules', '@blueacorn', 'aem-commerce-theme-summit', 'src');
-if (fs.existsSync(themeRoot)) {
-  const themeFileMap = [
-    { from: 'theme.js', to: path.join('scripts', 'theme.js') },
-    { from: 'theme-config.js', to: path.join('scripts', 'theme-config.js') },
-    { from: 'styles/blue-acorn-ici-theme.css', to: path.join('styles', 'blue-acorn-ici-theme.css') },
-    { from: 'styles/fonts.css', to: path.join('styles', 'fonts.css') },
-    { from: 'styles/lazy-styles.css', to: path.join('styles', 'lazy-styles.css') },
-  ];
-  themeFileMap.forEach(({ from, to }) => {
-    fs.copyFileSync(path.join(themeRoot, from), path.resolve(__dirname, to));
-  });
-  const blueacornDest = path.join('styles', 'blueacorn');
-  if (fs.existsSync(blueacornDest)) {
-    fs.rmSync(blueacornDest, { recursive: true });
-  }
-  fs.cpSync(path.join(themeRoot, 'styles', 'blueacorn'), blueacornDest, { recursive: true });
-  console.info('✅ @blueacorn/aem-commerce-theme-summit installed.');
-} else {
-  console.warn('⚠️  @blueacorn/aem-commerce-theme-summit not found in node_modules — skipping theme install.');
-}
 
 function checkPackageLockForArtifactory() {
   return new Promise((resolve, reject) => {
@@ -74,10 +83,10 @@ function checkPackageLockForArtifactory() {
         return;
       }
       try {
-        const packageLock = JSON.parse(data);
+        const lockData = JSON.parse(data);
         let found = false;
-        Object.keys(packageLock.packages).forEach((packageName) => {
-          const packageInfo = packageLock.packages[packageName];
+        Object.keys(lockData.packages).forEach((packageName) => {
+          const packageInfo = lockData.packages[packageName];
           if (packageInfo.resolved && packageInfo.resolved.includes('artifactory')) {
             console.warn(`Warning: artifactory found in resolved property for package ${packageName}`);
             found = true;
@@ -91,23 +100,26 @@ function checkPackageLockForArtifactory() {
   });
 }
 
+function checkSourceMaps() {
+  const hlxIgnorePath = '.hlxignore';
+  if (!fs.existsSync(hlxIgnorePath) || !fs.readFileSync(hlxIgnorePath, 'utf-8').includes('*.map')) {
+    console.info('⚠️ Sourcemaps may be added to the repo. WARNING: Please remove the *.map files or add "*.map" to .hlxignore before going live!\n');
+  }
+}
+
+checkSourceMaps();
+
 checkPackageLockForArtifactory()
   .then((found) => {
-    if (found) {
-      // Warn, don't fail: BAC devs install through JFrog so EVERY npm install
-      // in the devcontainer produces a JFrog-URL lockfile. The old behavior
-      // (exit 1) aborted setup.sh on every attach and prevented `aem up`
-      // from ever starting. The "don't commit this" concern is already
-      // handled by package-lock.json being in .gitignore.
-      console.warn('⚠️  package-lock.json contains artifactory URLs (expected in BAC devcontainer; lockfile is gitignored).');
+    if (!found) {
+      console.info('✅ Drop-ins installed successfully!', '\n');
+      process.exit(0);
+    } else {
+      console.error('🚨 Fix artifactory references before committing! 🚨');
+      process.exit(1);
     }
-    console.info('✅ Drop-ins installed successfully!', '\n');
-    process.exit(0);
   })
   .catch((error) => {
-    // Missing/unreadable lockfile isn't fatal either — it just means
-    // we couldn't run the check. install:dropins still succeeded.
-    console.warn('⚠️  Could not check package-lock.json:', error.message);
-    console.info('✅ Drop-ins installed successfully!', '\n');
-    process.exit(0);
+    console.error('Error:', error);
+    process.exit(1);
   });

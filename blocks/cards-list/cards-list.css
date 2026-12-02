@@ -49,7 +49,7 @@
     padding-bottom: 0;
 }
 
-@media (width > 769px) {
+@media not all and (max-width: 769px) {
     .cards-list {
         flex-direction: row;
     }

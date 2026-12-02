@@ -24,7 +24,6 @@ export interface Customer {
     firstname: string;
     lastname: string;
     email: string;
-    is_subscribed: boolean;
 }
 interface CreateCustomerResponse {
     customer: Customer;
@@ -42,4 +41,3 @@ export interface DataCreateCustomer {
     errors?: errorProps[];
 }
 export {};
-//# sourceMappingURL=createCustomer.types.d.ts.map
