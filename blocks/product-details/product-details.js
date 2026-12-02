@@ -22,7 +22,7 @@ import ProductAttributes from '@dropins/storefront-pdp/containers/ProductAttribu
 import ProductGallery from '@dropins/storefront-pdp/containers/ProductGallery.js';
 
 // Libs
-import { fetchPlaceholders } from '../../scripts/aem.js';
+import { fetchPlaceholders, readBlockConfig as readShopMediaConfig } from '../../scripts/aem.js';
 
 // Initializers
 import { IMAGES_SIZES, catalogDropdowns } from '../../scripts/initializers/pdp.js';
@@ -31,6 +31,7 @@ import '../../scripts/initializers/cart.js';
 export default async function decorate(block) {
   // eslint-disable-next-line no-underscore-dangle
   const product = events._lastEvent?.['pdp/data']?.payload ?? null;
+  const media = readShopMediaConfig(block);
   const labels = await fetchPlaceholders();
 
   // Layout
@@ -227,6 +228,16 @@ export default async function decorate(block) {
     // Attributes
     pdpRendered.render(ProductAttributes, {})($attributes),
   ]);
+
+  if (product?.sku === media['fallback-sku'] && !product?.images?.length && media['fallback-image']) {
+    for (const gallery of [$gallery, $galleryMobile]) {
+      const image = document.createElement('img');
+      image.src = media['fallback-image'];
+      image.alt = product.name;
+      image.className = 'shop-product-photo';
+      gallery.replaceChildren(image);
+    }
+  }
 
   // Lifecycle Events
   events.on(

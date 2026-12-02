@@ -35,3 +35,4 @@ main .shop-assortment .product-teaser .price { margin: 8px 0; }
   main .columns.shop-feature img { height: 220px; }
   main .shop-assortment .product-teaser { gap: 12px; padding: 20px; }
 }
+main .shop-product-photo { display: block; width: 100%; height: auto; object-fit: contain; }

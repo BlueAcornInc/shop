@@ -117,7 +117,7 @@ function renderProduct(product, config, block) {
     </div>
   `);
 
-  const image = product.images?.[0];
+  const image = product.images?.[0] || { url: config['fallback-image'], label: product.name };
   if (image?.url) {
     fragment.querySelector('.image').appendChild(renderImage(image, 250));
   } else {
