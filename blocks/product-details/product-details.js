@@ -38,8 +38,8 @@ import '../../scripts/initializers/wishlist.js';
 // Function to update the Add to Cart button text and its accessible name
 function updateAddToCartButtonText(addToCartInstance, inCart, labels, productName) {
   const buttonText = inCart
-    ? labels.Global?.UpdateProductInCart
-    : labels.Global?.AddProductToCart;
+    ? (labels.Global?.UpdateProductInCart ?? 'Update cart')
+    : (labels.Global?.AddProductToCart ?? 'Add to cart');
   if (addToCartInstance) {
     addToCartInstance.setProps((prev) => ({
       ...prev,
@@ -242,13 +242,13 @@ export default async function decorate(block) {
   // Configuration – Button - Add to Cart
   const getProductName = () => product?.name || product?.sku;
   const addToCart = await UI.render(Button, {
-    'aria-label': `${labels.Global?.AddProductToCart} ${getProductName()}`,
-    children: labels.Global?.AddProductToCart,
+    'aria-label': `${(labels.Global?.AddProductToCart ?? 'Add to cart')} ${getProductName()}`,
+    children: (labels.Global?.AddProductToCart ?? 'Add to cart'),
     icon: h(Icon, { source: 'Cart' }),
     onClick: async () => {
       const buttonActionText = isUpdateMode
-        ? labels.Global?.UpdatingInCart
-        : labels.Global?.AddingToCart;
+        ? (labels.Global?.UpdatingInCart ?? 'Updating cart…')
+        : (labels.Global?.AddingToCart ?? 'Adding to cart…');
       try {
         addToCart.setProps((prev) => ({
           ...prev,

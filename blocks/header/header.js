@@ -252,9 +252,13 @@ export default async function decorate(block) {
         }
         setupSubmenu(navSection);
         navSection.addEventListener('click', (event) => {
-          if (event.target.tagName === 'A') return;
+          if (event.target.closest('a')) {
+            if (isDesktop.matches || !event.target.closest('.nav-drop > a')) return;
+            if (navSection.classList.contains('active')) return;
+            event.preventDefault();
+          }
           if (!isDesktop.matches) {
-            navSection.classList.toggle('active');
+            navSection.setAttribute('aria-expanded', navSection.classList.toggle('active'));
           }
         });
         navSection.addEventListener('mouseenter', () => {
@@ -723,10 +727,10 @@ export default async function decorate(block) {
     }
   });
 
-  window.addEventListener('resize', () => {
+  isDesktop.addEventListener('change', () => {
     navWrapper.classList.remove('active');
     overlay.classList.remove('show');
-    toggleMenu(nav, navSections, false);
+    toggleAllNavSections(navSections);
   });
 
   // hamburger for mobile
