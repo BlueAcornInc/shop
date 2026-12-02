@@ -1,0 +1,36 @@
+name: Publish Crown Storybook to EDS
+on:
+  push:
+    branches: [crown]
+    paths-ignore:
+      - 'tools/storybook/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: crown-storybook
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/crown'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: crown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: component-library/package-lock.json
+      - run: npm ci && npm run build:storybook
+        working-directory: component-library
+      - name: Publish static files on the EDS code branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tools/storybook
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Crown Storybook"
+            git push origin HEAD:crown
+          fi
