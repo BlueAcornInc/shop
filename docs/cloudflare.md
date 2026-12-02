@@ -37,6 +37,6 @@ A repository administrator sets two environment secrets under **Settings → Env
 | Name | Value |
 | --- | --- |
 | `CLOUDFLARE_ACCOUNT_ID` | Account ID from the Blue Acorn DevOps dashboard. |
-| `CLOUDFLARE_API_TOKEN` | An account-owned token in Blue Acorn DevOps with **Workers Scripts · Edit**, plus **Zone · Read** and **Workers Routes · Edit** for `blueacornici.shop`. |
+| `CLOUDFLARE_API_TOKEN` | An account-owned token in Blue Acorn DevOps. Assign the **Workers → Editor** role to the existing **shop-edge** Worker. Grant **Zone · Read** and **Workers Routes · Edit** for `blueacornici.shop`. |
 
-Use the [Cloudflare account-token page](https://dash.cloudflare.com/?to=/:account/api-tokens). For rotation, create the replacement, update the GitHub environment secret, run **deploy**, verify the hostname, then revoke the previous token. The Worker retains its existing runtime secrets.
+Use the [Cloudflare account-token page](https://dash.cloudflare.com/?to=/:account/api-tokens). If the zone is visible but Cloudflare returns 403 for the Worker’s deployments, check the resource selection for the token’s Workers role. [Cloudflare Workers roles and scopes](https://developers.cloudflare.com/workers/authorization/workers/). For rotation, create the replacement, update the GitHub environment secret, run **deploy**, verify the hostname, then revoke the previous token. The Worker retains its existing runtime secrets.
