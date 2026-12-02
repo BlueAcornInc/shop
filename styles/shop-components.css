@@ -165,3 +165,14 @@ main .shop-product-photo {
   height: auto;
   object-fit: contain;
 }
+
+/* A footer authored as one text section uses the Summit footer background
+   across the full width, with its text aligned to the storefront content. */
+footer .footer > div:has(> .section:only-child > .default-content-wrapper:only-child) {
+  padding-block: 24px;
+}
+
+footer.footer-wrapper .section:only-child > .default-content-wrapper:only-child {
+  background: transparent;
+  padding: 0;
+}
