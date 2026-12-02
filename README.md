@@ -88,6 +88,8 @@ Currently pointed at a shared Adobe Commerce sandbox. The plan is to migrate to 
 - Access your Commerce Admin: https://na1-sandbox.admin.commerce.adobe.com/C6wSs2HrNy7D79CYD5AFZP
 - Try out your API: https://edge-graph.adobe.io/api/79fae002-0e37-4d96-ba00-cfd83862c94c/graphql
 
+Shop uses this mesh for catalog discovery. With the legacy Shop configuration sheet, v12 sends cart, account and checkout requests to the same sandbox’s [Commerce GraphQL endpoint](https://na1-sandbox.api.commerce.adobe.com/C6wSs2HrNy7D79CYD5AFZP/graphql). The mesh schema predates fields required by these drop-ins. Sites with a native `config.json`, including Crown, use their configured endpoints.
+
 To check the status of your Mesh, run `aio api-mesh status`. To update your Mesh, run `aio api-mesh update mesh_config.json`.
 
 View your Mesh details: https://developer.adobe.com/console/projects/1244026/4566206088345355270/workspaces/4566206088345376085/details

@@ -196,3 +196,14 @@
     }
 }
 
+
+/* The branded block sets its own width and padding. Let its copyright bar
+   span the viewport instead of nesting both inside the default footer gutter. */
+footer .footer > div:has(.blueacorn-footer-content) {
+    max-width: none;
+    padding: 0;
+}
+
+footer .blueacorn-footer-content-wrapper + .default-content-wrapper p {
+    text-align: center;
+}

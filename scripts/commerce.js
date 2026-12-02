@@ -578,7 +578,8 @@ export async function getConfigFromSession() {
 
     const parsedConfig = JSON.parse(configJSON);
     if (
-      !parsedConfig[':expiry']
+      parsedConfig[':shop-config-version'] !== 12
+      || !parsedConfig[':expiry']
       || parsedConfig[':expiry'] < Math.round(Date.now() / 1000)
     ) {
       throw new Error('Config expired');
@@ -592,6 +593,7 @@ export async function getConfigFromSession() {
       const { getShopConfig } = await import('./shop-config.js');
       configJSON = await getShopConfig();
     }
+    configJSON[':shop-config-version'] = 12;
     configJSON[':expiry'] = Math.round(Date.now() / 1000) + 7200;
     window.sessionStorage.setItem('config', JSON.stringify(configJSON));
     return configJSON;
