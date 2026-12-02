@@ -1,0 +1,83 @@
+name: Shop front door
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/edge/**'
+      - '.github/workflows/shop-edge.yml'
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Validate the Worker or deploy it to production
+        required: true
+        type: choice
+        default: validate
+        options:
+          - validate
+          - deploy
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_VERSION: '4.169.1'
+  WRANGLER_SEND_METRICS: 'false'
+
+defaults:
+  run:
+    working-directory: tools/edge
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - run: node --test worker.test.mjs
+      - run: npx --yes "wrangler@$WRANGLER_VERSION" deploy --dry-run
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.operation == 'deploy'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: shop-edge-production
+    concurrency:
+      group: shop-edge-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Deploy shop-edge
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID in shop-edge-production}"
+          : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in shop-edge-production}"
+          npx --yes "wrangler@$WRANGLER_VERSION" deploy
+      - name: Verify Crown product link at the edge
+        run: |
+          path='/products/crown-poc-wp-3200-electric-pallet-jack/CROWN-POC-WP3200?ref=smoke'
+          expected="302 https://crown--scg-crown--blueacorninc.aem.live$path"
+          for attempt in {1..12}; do
+            if actual=$(curl --silent --show-error --max-time 8 --output /dev/null \
+              --write-out '%{http_code} %{redirect_url}' "https://crown.blueacornici.shop$path") \
+              && [[ "$actual" == "$expected" ]]; then
+              echo 'Crown product link reaches its protected Adobe origin.'
+              exit 0
+            fi
+            sleep 5
+          done
+          echo '::error::Deployment completed but the Crown product redirect could not be verified.'
+          exit 1
