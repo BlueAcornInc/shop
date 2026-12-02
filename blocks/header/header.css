@@ -347,6 +347,11 @@ header nav .nav-tools-wrapper>button {
   width: 40px;
 }
 
+header.header-wrapper nav .nav-tools-wrapper > button {
+  color: var(--shop-on-masthead, var(--header-text-color));
+  filter: none;
+}
+
 header nav .nav-sections .authCombineNavElement button {
   all: unset;
   cursor: pointer;
@@ -917,4 +922,76 @@ body:has(.seller-assisted-buying-banner) {
     line-height: 1.1;
     display: inline-block;
   }
+}
+
+/* The v12 submenu owns the flyout surface. The list inside sizes to it. */
+@media (min-width: 900px) {
+  header.header-wrapper nav .nav-sections .default-content-wrapper > ul > .nav-drop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: var(--nav-height);
+  }
+
+  header.header-wrapper nav .nav-sections .nav-drop[aria-expanded='true'] > .submenu-wrapper {
+    inset: 100% auto auto 0;
+    width: max-content;
+    min-width: 224px;
+    max-width: min(320px, 90vw);
+    min-height: 0;
+    padding: 8px;
+    border: 1px solid #dadde1;
+    border-radius: 0 0 8px 8px;
+    background: white;
+    color: #24282c;
+    box-shadow: 0 10px 24px rgb(0 0 0 / 12%);
+  }
+
+  header.header-wrapper nav .nav-sections .nav-drop[aria-expanded='true'] > .submenu-wrapper > ul {
+    display: grid;
+    width: auto;
+    min-height: 0;
+    max-height: min(60vh, 480px);
+    overflow: auto;
+    gap: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  header.header-wrapper nav .nav-sections .submenu-wrapper > ul::before {
+    display: none;
+  }
+
+  header.header-wrapper nav .nav-sections .submenu-wrapper li > a {
+    display: block;
+    padding: 9px 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #24282c;
+    border-radius: 4px;
+  }
+
+  header.header-wrapper nav .nav-sections .submenu-wrapper li > a:is(:hover, :focus-visible) {
+    color: #172132;
+    background: #eef1f4;
+    text-decoration: underline;
+  }
+}
+
+header.header-wrapper nav .nav-tools .nav-dropdown-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+header.header-wrapper nav .nav-tools button.nav-cart-button[data-count]::after {
+  filter: none;
+  background: var(--shop-on-masthead, var(--header-text-color));
+  color: var(--shop-masthead, var(--header-background));
+  right: -3px;
+  top: 0;
+  transform: none;
+  min-width: 16px;
+  height: 16px;
+  font: 600 11px/1 sans-serif;
+  border-radius: 8px;
 }
