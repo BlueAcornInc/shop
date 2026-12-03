@@ -182,3 +182,14 @@ footer.footer-wrapper .section:only-child > .default-content-wrapper:only-child 
   background: transparent;
   padding: 0;
 }
+
+main .forklift-filters .default-content-wrapper p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+main .forklift-filters a[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: underline;
+}

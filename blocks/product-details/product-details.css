@@ -183,3 +183,38 @@
   height: 18px;
   flex-shrink: 0;
 }
+
+.product-details.forklift-request .product-details__quantity,
+.product-details.forklift-request .product-details__buttons__add-to-cart,
+.product-details.forklift-request:not(.forklift-reconditioned) .product-details__price {
+  display: none;
+}
+
+.product-details.forklift-reconditioned .product-details__price::before {
+  content: 'Starting at';
+  display: block;
+  font-size: var(--body-font-size-s);
+}
+
+.forklift-inquiry {
+  margin-block: 12px 20px;
+}
+
+.forklift-inquiry summary {
+  display: list-item;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-brand-700);
+}
+
+.forklift-inquiry form {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+
+.forklift-inquiry form label {
+  display: grid;
+  gap: 4px;
+}

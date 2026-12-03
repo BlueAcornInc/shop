@@ -159,6 +159,13 @@ function setupSubmenu(navSection) {
     title.textContent = label.textContent;
 
     wrapper.classList.add('submenu-wrapper');
+    if (navSection.querySelector(':scope > a')?.pathname === '/forklifts') {
+      navSection.classList.add('nav-forklifts');
+      Array.from(submenu.children).forEach((item, index, items) => {
+        if (index < 3) item.classList.add('forklift-category-link');
+        if (index === items.length - 1) item.classList.add('forklift-shop-link');
+      });
+    }
     wrapper.appendChild(header);
     wrapper.appendChild(title);
     wrapper.appendChild(submenu.cloneNode(true));
