@@ -7,7 +7,7 @@ from urllib.parse import parse_qs
 
 import yaml
 
-from catalog import load_catalog, run
+from catalog import load_catalog, plan, run
 
 ROOT = Path(__file__).resolve().parents[2] / "fixtures"
 
@@ -88,6 +88,14 @@ class FixtureTest(unittest.TestCase):
         self.assertEqual(self.execute("verify"), 0)
         self.execute("apply")
         self.assertEqual(len(self.api.writes), 9)
+
+    def test_multiple_category_paths_are_sent_for_a_new_product(self):
+        product = dict(self.products[0], categories=["All", "Bags"],
+                       description="<ul><li>Example specification</li></ul>")
+        catalog_step, *_ = plan(self.api, [product], self.target)
+        row, = catalog_step[-1]["source"]["items"]
+        self.assertEqual(row["categories"], ["Summit Shop Demo Catalog/All", "Summit Shop Demo Catalog/Bags"])
+        self.assertEqual(row["description"], product["description"])
 
     def test_preflight_rejects_later_shared_sku_before_writing(self):
         self.api.products["ADB169"] = dict(sku="ADB169", type_id="simple", extension_attributes=dict(website_ids=[2, 3]))

@@ -6,6 +6,7 @@
 import argparse
 import base64
 import hashlib
+from html import escape
 import json
 import math
 import os
@@ -67,8 +68,21 @@ def load_catalog(path, target):
         seen.add(sku.lower())
         if not p["name"].strip() or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", p["url_key"]):
             raise ValueError(f"{sku}: invalid product name or URL key")
-        if any(not segment.strip() or "," in segment for segment in p["category"].split("/")):
-            raise ValueError(f"{sku}: invalid category path")
+        paths = p.get("categories")
+        if paths is None:
+            paths = [p.get("category")]
+        if (not isinstance(paths, list) or not paths
+                or any(not isinstance(path, str)
+                       or any(not segment.strip() or "," in segment for segment in path.split("/"))
+                       for path in paths)
+                or len(paths) != len(set(paths))):
+            raise ValueError(f"{sku}: invalid or duplicate category path")
+        p["categories"] = paths
+        facts = p.get("specifications", [])
+        if not isinstance(facts, list) or any(not isinstance(fact, str) or not fact.strip() for fact in facts):
+            raise ValueError(f"{sku}: invalid product specifications")
+        if facts:
+            p["description"] = "<ul>" + "".join(f"<li>{escape(fact)}</li>" for fact in facts) + "</ul>"
         for key in ("quantity", "price"):
             value = p[key]
             if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
@@ -114,10 +128,13 @@ def resolve_target(api, target):
 
 
 def fields(p, target):
-    return dict(sku=p["sku"], attribute_set_code="Default", product_type="simple",
+    result = dict(sku=p["sku"], attribute_set_code="Default", product_type="simple",
                 product_websites=[target["website"]], name=p["name"], price=p["price"],
                 url_key=p["url_key"], product_online=1, visibility="Catalog, Search",
-                categories=[target["root_category"] + "/" + p["category"]])
+                categories=[target["root_category"] + "/" + path for path in p["categories"]])
+    if "description" in p:
+        result["description"] = p["description"]
+    return result
 
 
 def product_changes(current, p, target, site, categories):
@@ -132,10 +149,13 @@ def product_changes(current, p, target, site, categories):
     values = dict(name=current["name"], price=float(current["price"]), url_key=attrs.get("url_key"),
                   product_online=int(current["status"]),
                   visibility="Catalog, Search" if int(current["visibility"]) == 4 else None)
+    if "description" in desired:
+        values["description"] = attrs.get("description")
     changed = {key: desired[key] for key, old in values.items() if old != desired[key]}
     linked = {str(i["category_id"]) for i in ext.get("category_links", [])}
-    if categories.get(p["category"]) not in linked:
-        changed["categories"] = desired["categories"]
+    missing_paths = [path for path in p["categories"] if categories.get(path) not in linked]
+    if missing_paths:
+        changed["categories"] = [target["root_category"] + "/" + path for path in missing_paths]
     return {"sku": p["sku"], **changed} if changed else {}
 
 
