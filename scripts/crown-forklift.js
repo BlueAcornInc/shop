@@ -1,3 +1,16 @@
+import { rootLink } from './commerce.js';
+
+let sourceIndex;
+
+export async function getCrownProductSource(sku) {
+  if (!sku?.startsWith('CROWN-FL-') && sku !== 'CROWN-POC-WP3200') return null;
+  sourceIndex ??= fetch(rootLink('/forklift-product-sources.json'))
+    .then((response) => (response.ok ? response.json() : null))
+    .then((sheet) => sheet?.data || [])
+    .catch(() => []);
+  return (await sourceIndex).find((row) => row.sku === sku);
+}
+
 // Crown sandbox SKUs encode the buying path. Quote and rental fixtures have zero
 // sellable stock, so the storefront and Commerce both guard checkout.
 export function forkliftMode(sku = '') {

@@ -54,3 +54,16 @@ footer.footer-wrapper .section:has(.resource-footer) {
   font-size: 14px;
   line-height: 1.45;
 }
+
+.resource-footer nav.resource-footer-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 14px 0 0;
+  border-block-start: 1px solid #555;
+}
+
+.resource-footer-page-links a[aria-current='page'] {
+  font-weight: 700;
+}
