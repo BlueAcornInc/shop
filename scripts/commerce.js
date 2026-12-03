@@ -691,7 +691,8 @@ export function getProductLink(urlKey, sku) {
     console.warn('getProductLink: sku is missing or empty', { urlKey, sku });
   }
   const sanitizedUrlKey = urlKey ? sanitizeName(urlKey) : '';
-  const sanitizedSku = sku ? sanitizeName(sku) : '';
+  // Crown fixture SKUs are case-sensitive in Catalog Service.
+  const sanitizedSku = sku?.startsWith('CROWN-FL-') ? encodeURIComponent(sku) : sanitizeName(sku || '');
   return rootLink(`/products/${sanitizedUrlKey}/${sanitizedSku}`);
 }
 
