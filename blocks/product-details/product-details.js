@@ -29,7 +29,7 @@ import { readBlockConfig as readShopMediaConfig } from '../../scripts/aem.js';
 
 // Libs
 import { rootLink, fetchPlaceholders } from '../../scripts/commerce.js';
-import { createForkliftInquiry, forkliftMode } from '../../scripts/crown-forklift.js';
+import { createForkliftInquiry, forkliftMode, getCrownProductSource } from '../../scripts/crown-forklift.js';
 import createCrownProductDetails from './crown-product-details.js';
 
 // Initializers
@@ -143,7 +143,6 @@ export default async function decorate(block) {
   const $source = fragment.querySelector('.product-details__source');
   const $information = fragment.querySelector('.product-details__information');
   let detailSku;
-  let sourceIndex;
   const updateSource = async () => {
     const current = product;
     const sku = current?.sku;
@@ -151,13 +150,7 @@ export default async function decorate(block) {
       ({ id, value }) => id === 'original_product_url' && value,
     );
     $source.hidden = true;
-    if (!sku?.startsWith('CROWN-FL-') && sku !== 'CROWN-POC-WP3200') return;
-
-    sourceIndex ??= fetch(rootLink('/forklift-product-sources.json'))
-      .then((response) => (response.ok ? response.json() : null))
-      .then((sheet) => sheet?.data || [])
-      .catch(() => []);
-    const source = (await sourceIndex).find((row) => row.sku === sku);
+    const source = await getCrownProductSource(sku);
     if (!source || product !== current) return;
     const link = !hasAttribute && originalProductLink(source.url);
     if (link) {
