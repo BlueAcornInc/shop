@@ -6,6 +6,8 @@ Blue Acorn iCi's Adobe Commerce on Edge Delivery Services storefront. `main` is 
 
 https://experienceleague.adobe.com/developer/commerce/storefront/
 
+The [Shop sandbox catalog guide](fixtures/README.md) covers repeatable product, inventory and photo imports.
+
 ## Storefront Environments
 
 For Crown reviews on desktop, phone or tablet, use your approved work email to [open Build My Truck](https://crown.blueacornici.shop/build-my-truck). For access changes, see the [Crown reviewer sign-in guide](docs/cloudflare.md#crown-reviewer-sign-in).

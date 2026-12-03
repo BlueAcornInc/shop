@@ -1,0 +1,7 @@
+tenant: Pg5bGS2xdufdhZFpEgByPE
+website: shop_demo
+store: shop_demo_store
+view: shop_demo_us
+root_category: Summit Shop Demo Catalog
+currency: USD
+inventory_source: default
