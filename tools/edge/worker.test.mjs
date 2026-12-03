@@ -122,3 +122,37 @@ test('manual form requires a valid origin only for add/update', async () => {
     host: 'crown.blueacornici.shop', binding: 'FRONT_DOOR_CROWN', destination: 'removed',
   });
 });
+
+test('Crown reviewer proxy requires platform-authenticated email and the dedicated app', async (t) => {
+  const host = 'https://crown.blueacornici.shop';
+  const origin = 'crown--scg-crown--blueacorninc.aem.live';
+  const settings = { ...env, FRONT_DOOR_CROWN: origin, CROWN_ACCESS_AUD: 'crown-app', AEM_TOKEN_SCG_CROWN: 'test-origin-token' };
+  const approved = { access: { aud: 'crown-app', getIdentity: async () => ({ email: 'reviewer@example.org' }) } };
+  const request = new Request(host + '/build-my-truck?sku=WP3200', { headers: {
+    cookie: 'CF_Authorization=visitor', authorization: 'Bearer visitor', 'cf-access-jwt-assertion': 'untrusted',
+  } });
+  const fetchMock = t.mock.method(globalThis, 'fetch', async (req, init) => {
+    assert.equal(req.url, 'https://' + origin + '/build-my-truck?sku=WP3200');
+    assert.deepEqual([...req.headers], [['authorization', 'token test-origin-token']]);
+    assert.equal(req.redirect, 'manual');
+    assert.equal(init.cache, 'no-store');
+    return new Response('Crown storefront', { headers: { 'set-cookie': 'origin=value', 'cache-control': 'public' } });
+  });
+  for (const ctx of [undefined, { access: { ...approved.access, aud: 'other-app' } },
+    { access: { ...approved.access, getIdentity: async () => ({}) } }]) {
+    assert.equal((await handleRequest(request, settings, ctx)).status, 403);
+  }
+  assert.equal((await handleRequest(request, { ...settings, FRONT_DOOR_CROWN: 'removed' }, approved)).status, 404);
+  assert.equal((await handleRequest(request, { ...settings, AEM_TOKEN_SCG_CROWN: '' }, approved)).status, 503);
+  assert.equal((await handleRequest(new Request(host + '/drafts/example'), settings, approved)).status, 404);
+  assert.equal((await handleRequest(new Request(host, { method: 'POST' }), settings, approved)).status, 405);
+  assert.equal(fetchMock.mock.callCount(), 0);
+  const result = await handleRequest(request, settings, approved);
+  assert.equal(await result.text(), 'Crown storefront');
+  assert.equal(result.headers.get('cache-control'), 'private, no-store');
+  assert.equal(result.headers.get('set-cookie'), null);
+  fetchMock.mock.mockImplementation(async () => Response.redirect('https://' + origin + '/product/truck?sku=1'));
+  assert.equal((await handleRequest(request, settings, approved)).headers.get('location'), host + '/product/truck?sku=1');
+  fetchMock.mock.mockImplementation(async () => Response.redirect('https://example.org/'));
+  assert.equal((await handleRequest(request, settings, approved)).status, 502);
+});

@@ -63,7 +63,53 @@ const authorized = (request, env) => {
   return timingSafeEqual(request.headers.get('Authorization') || '', expected);
 };
 
-export const handleRequest = async (request, env) => {
+const privateHeaders = { 'Cache-Control': 'private, no-store' };
+
+async function serveCrownReviewer(request, env, ctx, origin) {
+  const url = new URL(request.url);
+  if (origin !== 'crown--scg-crown--blueacorninc.aem.live' || !env.AEM_TOKEN_SCG_CROWN) {
+    return new Response('Crown origin unavailable', { status: 503, headers: privateHeaders });
+  }
+  if (!ctx?.access || ctx.access.aud !== env.CROWN_ACCESS_AUD) {
+    return new Response('Reviewer sign-in required', { status: 403, headers: privateHeaders });
+  }
+  const identity = await ctx.access.getIdentity();
+  if (!identity?.email) {
+    return new Response('Reviewer email required', { status: 403, headers: privateHeaders });
+  }
+  if (!['GET', 'HEAD'].includes(request.method)) {
+    return new Response(null, { status: 405, headers: { ...privateHeaders, Allow: 'GET, HEAD' } });
+  }
+  if (url.pathname === '/drafts' || url.pathname.startsWith('/drafts/')) {
+    return new Response(null, { status: 404, headers: privateHeaders });
+  }
+  const upstream = new URL(url);
+  upstream.host = origin;
+  upstream.protocol = 'https:';
+  upstream.port = '';
+  const headers = new Headers({ authorization: `token ${env.AEM_TOKEN_SCG_CROWN}` });
+  for (const name of ['accept', 'accept-language', 'range']) {
+    if (request.headers.has(name)) headers.set(name, request.headers.get(name));
+  }
+  const response = await fetch(new Request(upstream, {
+    method: request.method, headers, redirect: 'manual',
+  }), { cache: 'no-store' });
+  const outgoing = new Headers(response.headers);
+  if (outgoing.has('location')) {
+    const target = new URL(outgoing.get('location'), upstream);
+    if (target.origin !== upstream.origin) {
+      return new Response('Unexpected origin redirect', { status: 502, headers: privateHeaders });
+    }
+    outgoing.set('location', url.origin + target.pathname + target.search + target.hash);
+  }
+  outgoing.delete('set-cookie');
+  outgoing.delete('cdn-cache-control');
+  outgoing.delete('cloudflare-cdn-cache-control');
+  outgoing.set('cache-control', privateHeaders['Cache-Control']);
+  return new Response(response.body, { status: response.status, headers: outgoing });
+}
+
+export const handleRequest = async (request, env, ctx) => {
   const url = new URL(request.url);
   const host = url.host;
 
@@ -75,6 +121,10 @@ export const handleRequest = async (request, env) => {
   }
   if (!ORIGIN_PATTERN.test(origin)) {
     return new Response('Invalid origin', { status: 500 });
+  }
+
+  if (url.hostname === 'crown.blueacornici.shop' && managed && env.CROWN_ACCESS_AUD) {
+    return serveCrownReviewer(request, env, ctx, origin);
   }
 
   // Let EDS authenticate visitors on its own host with their existing Sidekick session.
