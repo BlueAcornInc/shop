@@ -17,3 +17,11 @@ products:
     price: 20.00
     image: adb169.jpg
     quantity: 25
+  - sku: ADB102
+    type: simple
+    name: Gift Packaging
+    url_key: gift-packaging
+    category: All
+    price: 2.95
+    image: adb102.jpg
+    quantity: 25

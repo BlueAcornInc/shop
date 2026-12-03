@@ -33,6 +33,7 @@ class Sandbox:
                 return [dict(code="shop_demo_us", base_currency_code="USD")]
             if path == "categories?rootCategoryId=4":
                 return dict(name="Summit Shop Demo Catalog", id=4, children_data=[
+                    dict(name="All", id=8, children_data=[]),
                     dict(name="Bags", id=5, children_data=[]), dict(name="Apparel", id=6, children_data=[
                         dict(name="Shirts", id=7, children_data=[])])])
             if path == "inventory/sources/default":
@@ -52,7 +53,7 @@ class Sandbox:
                 self.products[row["sku"]] = dict(sku=row["sku"], type_id="simple", name=row["name"],
                     price=row["price"], status=1, visibility=4, custom_attributes=[
                         dict(attribute_code="url_key", value=row["url_key"])], extension_attributes=dict(
-                        website_ids=[3], category_links=[dict(category_id=5 if row["sku"] == "ADB154" else 7)]))
+                        website_ids=[3], category_links=[dict(category_id={"ADB154": 5, "ADB169": 7, "ADB102": 8}[row["sku"]])]))
                 return ["Entities Processed: 1"]
             if path == "inventory/source-items":
                 item, = body["sourceItems"]
@@ -83,10 +84,10 @@ class FixtureTest(unittest.TestCase):
         self.assertEqual(self.execute("verify"), 1)
         self.assertFalse(self.api.writes)
         self.execute("apply")
-        self.assertEqual(len(self.api.writes), 6)
+        self.assertEqual(len(self.api.writes), 9)
         self.assertEqual(self.execute("verify"), 0)
         self.execute("apply")
-        self.assertEqual(len(self.api.writes), 6)
+        self.assertEqual(len(self.api.writes), 9)
 
     def test_preflight_rejects_later_shared_sku_before_writing(self):
         self.api.products["ADB169"] = dict(sku="ADB169", type_id="simple", extension_attributes=dict(website_ids=[2, 3]))
@@ -99,7 +100,7 @@ class FixtureTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "media failure"):
             self.execute("apply")
         self.execute("apply")
-        self.assertEqual(self.api.writes.count("import/json"), 2)
+        self.assertEqual(self.api.writes.count("import/json"), 3)
         self.assertEqual(self.execute("verify"), 0)
 
     def test_conflicting_photo_requires_review(self):
@@ -107,7 +108,7 @@ class FixtureTest(unittest.TestCase):
         self.api.photos["ADB169"][0]["file"] = "/hand-curated.jpg"
         with self.assertRaisesRegex(ValueError, "another image"):
             self.execute("apply")
-        self.assertEqual(len(self.api.writes), 6)
+        self.assertEqual(len(self.api.writes), 9)
 
 
 if __name__ == "__main__":
