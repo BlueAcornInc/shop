@@ -77,8 +77,9 @@ export default async function decorate(block) {
   // Default visibility filter for all of our requests
   const visibilityFilter = { attribute: 'visibility', in: ['Search', 'Catalog, Search'] };
   const categoryId = config['category-id'];
-  const userFilters = searchState.filter.filter(({ attribute }) =>
-    attribute !== 'visibility' && (!categoryId || !['categoryIds', 'categoryPath'].includes(attribute)));
+  const categoryAttributes = ['categoryIds', 'categoryPath'];
+  const userFilters = searchState.filter(({ attribute }) => attribute !== 'visibility'
+    && (!categoryId || !categoryAttributes.includes(attribute)));
 
   // Normalize URL (e.g. pipe-separated filter values)
   const normalizedUrl = new URL(window.location.href);
@@ -267,8 +268,7 @@ export default async function decorate(block) {
     const url = new URL(window.location.href);
     const request = categoryId ? {
       ...payload.request,
-      filter: payload.request.filter.filter(({ attribute }) =>
-        !['categoryIds', 'categoryPath'].includes(attribute)),
+      filter: payload.request.filter(({ attribute }) => !categoryAttributes.includes(attribute)),
     } : payload.request;
     applySearchStateToUrl(url, request);
     window.history.pushState({}, '', url.toString());
