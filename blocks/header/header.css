@@ -953,7 +953,12 @@ body:has(.seller-assisted-buying-banner) {
     position: relative;
   }
 
+  header.header-wrapper nav .nav-sections .nav-drop > .submenu-wrapper {
+    display: none;
+  }
+
   header.header-wrapper nav .nav-sections .nav-drop[aria-expanded='true'] > .submenu-wrapper {
+    display: block;
     inset: 100% auto auto 0;
     width: max-content;
     min-width: 224px;
