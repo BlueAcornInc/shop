@@ -1,0 +1,51 @@
+{
+  "meshConfig": {
+    "responseConfig": {
+      "CORS": {
+        "exposedHeaders": [
+          "Content-Range",
+          "X-Content-Range"
+        ],
+        "maxAge": 60480,
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "origin": "*"
+      },
+      "headers": {
+        "mode": "no-cors",
+        "x-include-metadata": "true"
+      },
+      "includeHTTPDetails": false,
+      "cache": false
+    },
+    "sources": [
+      {
+        "name": "CommerceSaaSGraphQl",
+        "handler": {
+          "graphql": {
+            "endpoint": "https://na1-sandbox.api.commerce.adobe.com/Pg5bGS2xdufdhZFpEgByPE/graphql",
+            "useGETForQueries": true,
+            "operationHeaders": {
+              "Content-Type": "application/json",
+              "Magento-Environment-Id": "{context.headers['magento-environment-id']}",
+              "Magento-Website-Code": "shop_demo",
+              "Magento-Store-View-Code": "shop_demo_us",
+              "Magento-Store-Code": "shop_demo_store",
+              "Magento-Customer-Group": "{context.headers['magento-customer-group']}",
+              "x-api-key": "{context.headers['x-api-key']}",
+              "Authorization": "{context.headers['Authorization']}",
+              "Store": "shop_demo_us"
+            }
+          }
+        },
+        "responseConfig": {
+          "headers": [
+            "X-Magento-Cache-Id"
+          ]
+        }
+      }
+    ]
+  }
+}

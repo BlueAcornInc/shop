@@ -1,0 +1,69 @@
+name: Deploy Summit Shop Sandbox Mesh
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Create the gateway once or update an existing gateway
+        type: choice
+        options:
+          - update
+          - create
+        default: update
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: summit-sandbox1-mesh
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: summit-mesh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: Install Adobe I/O CLI and API Mesh plugin
+        run: |
+          npm install --global @adobe/aio-cli@11.1.2
+          aio plugins:install @adobe/aio-cli-plugin-api-mesh@5.7.3
+
+      - name: Authenticate to Adobe I/O
+        uses: adobe/aio-apps-action@0a7e7eb813fbdf73faea7ee7d03fd20e6dd7badb # 4.0.0
+        with:
+          os: ubuntu-latest
+          command: oauth_sts
+          CLIENTID: ${{ secrets.SUMMIT_MESH_CLIENT_ID }}
+          CLIENTSECRET: ${{ secrets.SUMMIT_MESH_CLIENT_SECRET }}
+          TECHNICALACCOUNTID: ${{ secrets.SUMMIT_MESH_TECHNICAL_ACCOUNT_ID }}
+          TECHNICALACCOUNTEMAIL: ${{ secrets.SUMMIT_MESH_TECHNICAL_ACCOUNT_EMAIL }}
+          IMSORGID: '86FF829657DCB10D7F000101@AdobeOrg'
+          SCOPES: AdobeID,openid,read_organizations,additional_info.projectedProductContext,additional_info.roles,adobeio_api,read_client_secret,manage_client_secrets
+
+      - name: Select SummitShop workspace
+        run: |
+          aio console:org:select 35582
+          aio console:project:select 4566206088345492307
+          aio console:workspace:select 4566206088345861673
+
+      - name: Create or update the gateway
+        env:
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          case "$OPERATION" in
+            create) aio api-mesh:create -c mesh/summit-sandbox1.json ;;
+            update) aio api-mesh:update -c mesh/summit-sandbox1.json ;;
+            *) exit 2 ;;
+          esac
+          aio api-mesh:status
