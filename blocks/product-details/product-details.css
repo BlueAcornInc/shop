@@ -158,7 +158,24 @@
   width: auto;
   margin: 0;
   padding: 10px 22px;
-  color: var(--shop-cta-ink, var(--color-action-button-primary-text));
+  background-color: var(--shop-accent, #ff9e1b);
+  border-color: transparent;
+  color: var(--shop-cta-ink, #211b15);
+}
+
+.product-details .product-details__buttons__add-to-cart button:focus-visible {
+  outline: 2px solid var(--shop-ink, #30302f);
+  outline-offset: 3px;
+}
+
+.product-details .product-details__buttons__add-to-cart button:disabled {
+  background-color: #e9e8e6;
+  color: #514f4b;
+  opacity: 1;
+}
+
+.product-details .product-details__buttons__add-to-cart button:enabled:hover {
+  background-color: color-mix(in srgb, var(--shop-accent, #ff9e1b) 90%, black);
 }
 
 .product-details .product-details__buttons__add-to-cart button svg {
