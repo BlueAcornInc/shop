@@ -55,15 +55,27 @@ footer.footer-wrapper .section:has(.resource-footer) {
   line-height: 1.45;
 }
 
-.resource-footer nav.resource-footer-page-links {
+.resource-footer-page-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 20px;
-  padding: 14px 0 0;
-  border-block-start: 1px solid #555;
+  gap: 3px;
+  margin-top: 8px;
 }
 
-.resource-footer-page-links a[aria-current='page'] {
-  font-weight: 700;
+.resource-footer nav .resource-footer-page-links a:any-link {
+  display: inline-flex;
+  min-block-size: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  padding-inline: 4px;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.resource-footer nav .resource-footer-page-links a[aria-current='page'],
+.resource-footer nav .resource-footer-page-links a:is(:hover, :focus-visible) {
+  background: #454545;
+  color: #fff;
 }

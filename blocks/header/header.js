@@ -63,7 +63,7 @@ function closeOnFocusLost(e) {
 
 function openOnKeydown(e) {
   const focused = document.activeElement;
-  const isNavDrop = focused.className === 'nav-drop';
+  const isNavDrop = focused.classList.contains('nav-drop');
   if (isNavDrop && (e.code === 'Enter' || e.code === 'Space')) {
     const dropExpanded = focused.getAttribute('aria-expanded') === 'true';
     toggleAllNavSections(focused.closest('.nav-sections'));
@@ -142,9 +142,10 @@ subMenuHeader.innerHTML = `<h5 class="back-link">${labels.Global?.AllCategories 
 
 /**
  * Sets up the submenu
- * @param {navSection} navSection The nav section element
+ * @param {Element} navSection The nav section element
+ * @param {Element[]} promos Authored promotions in the nav fragment
  */
-function setupSubmenu(navSection) {
+function setupSubmenu(navSection, promos) {
   if (navSection.querySelector('ul')) {
     let label;
     if (navSection.childNodes.length) {
@@ -162,14 +163,15 @@ function setupSubmenu(navSection) {
     wrapper.classList.add('submenu-wrapper');
     if (sectionLink?.pathname === '/forklifts') {
       navSection.classList.add('nav-forklifts');
-      Array.from(submenu.children).forEach((item, index, items) => {
-        if (index < 3) item.classList.add('forklift-category-link');
-        if (index === items.length - 1) item.classList.add('forklift-shop-link');
+      Array.from(submenu.children).slice(0, 3).forEach((item) => {
+        item.classList.add('forklift-category-link');
       });
     }
     wrapper.appendChild(header);
     wrapper.appendChild(title);
     wrapper.appendChild(submenu.cloneNode(true));
+    const promo = promos.find((item) => item.dataset.menuPath === sectionLink?.pathname);
+    if (promo) wrapper.append(promo);
 
     navSection.appendChild(wrapper);
     navSection.removeChild(submenu);
@@ -249,6 +251,7 @@ export default async function decorate(block) {
   const navSections = nav.querySelector('.nav-sections');
   await populateShopCategories(navSections);
   if (navSections) {
+    const promos = [...navSections.querySelectorAll('.nav-promo[data-menu-path]')];
     navSections
       .querySelectorAll(':scope .default-content-wrapper > ul > li')
       .forEach((navSection) => {
@@ -258,10 +261,12 @@ export default async function decorate(block) {
           navSection.setAttribute('aria-haspopup', 'true');
           navSection.setAttribute('aria-expanded', 'false');
         }
-        setupSubmenu(navSection);
+        setupSubmenu(navSection, promos);
         navSection.addEventListener('click', (event) => {
-          if (event.target.closest('a')) {
-            if (isDesktop.matches || !event.target.closest('.nav-drop > a')) return;
+          const link = event.target.closest('a');
+          if (link) {
+            const trigger = navSection.querySelector(':scope > a, :scope > p > a');
+            if (isDesktop.matches || link !== trigger || !navSection.classList.contains('nav-drop')) return;
             if (navSection.classList.contains('active')) return;
             event.preventDefault();
           }
