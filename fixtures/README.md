@@ -1,0 +1,39 @@
+# Shop sandbox catalog
+
+The Summit Shop pilot contains two simple SKUs from the early-access catalog. ADB154 is the $5 insulated tote. ADB169 is the $20 Pride at Adobe t-shirt. Their names, prices, URL keys and JPEGs come from the source catalog. Each starts with 25 units of synthetic demo stock. The fixture controls the absolute on-hand quantity at its configured source.
+
+Sandbox 1 has a dedicated website `shop_demo`, store `shop_demo_store`, view `shop_demo_us` and category root `Summit Shop Demo Catalog`. The early-access storefront still uses its original mesh. Import and storefront cutover are independent.
+
+## Run from the repo root
+
+Install `uv` and `curl`. Provide a current Adobe IMS access token through `COMMERCE_ACCESS_TOKEN`. For automation, inject `COMMERCE_IMS_CLIENT_ID`, `COMMERCE_IMS_CLIENT_SECRET` and `COMMERCE_IMS_SCOPE` from the credential's secret store. Use the scope string issued for that Adobe Developer Console OAuth Server-to-Server credential. Its Commerce role in Sandbox 1 needs store configuration, catalog, import, media and inventory access. [Adobe Commerce REST authentication](https://developer.adobe.com/commerce/webapi/rest/authentication/)
+
+```sh
+catalog=fixtures/catalogs/summit-shop/catalog.yaml
+target=fixtures/targets/shop-sandbox1.yaml
+uv run tools/fixtures/catalog.py plan "$catalog" --target "$target"
+uv run tools/fixtures/catalog.py apply "$catalog" --target "$target"
+uv run tools/fixtures/catalog.py verify "$catalog" --target "$target"
+```
+
+`plan` reads the whole fixture and prints pending operations. `apply` plans again, writes changes and reads the target back. `verify` returns 0 on a match, 1 on drift and 2 on an API or configuration error. Run one writer per fixture at a time. After an interrupted run, repeat `plan` to see what succeeded, then `apply`.
+
+| Fixture data | REST operation |
+| --- | --- |
+| Product, price, website and category path | `POST /V1/import/json`, entity `catalog_product`, append behavior, one changed SKU per request |
+| On-hand quantity and stock status | `POST /V1/inventory/source-items` for the selected SKU and source |
+| Primary product image | Upload bundled JPEG bytes through `POST /V1/products/{sku}/media`. Use `PUT` to repair roles on a matching entry. |
+
+Preflight resolves the website, store, active view, currency, category root and inventory source. Existing SKUs must belong exclusively to that website. The importer stops on shared SKUs and conflicting primary images before writing any SKU. It leaves unlisted products and unrelated gallery entries alone. Existing photos seeded under the fixture filename are recognized by filename. New uploads include a content digest in the filename. To replace an existing primary image, review its gallery assignment first. [Adobe JSON Import API](https://developer.adobe.com/commerce/webapi/rest/modules/import/)
+
+## Add a demo
+
+Copy the catalog directory, edit its YAML and put each SKU's JPEG in its adjacent `media/` directory. Choose distinct SKUs when working across websites in the same tenant. Category paths are relative to the target root. This importer supports simple products; configurable products need separate attribute and variant fixtures.
+
+Run the regression suite with `uv run --with PyYAML==6.0.3 python -m unittest discover -s tools/fixtures -v`. It exercises create, no-op replay, failure recovery and collisions with an in-memory API.
+
+## Pilot handoff
+
+On December 2, 2026, the native Admin import created both products. Shop-scoped GraphQL subsequently returned both in stock at their fixture prices. A guest cart accepted one of each with zero user errors. The same SKU lookup in the Crown view returned only Crown's pallet jack when queried alongside the two Shop SKUs. The tote has a base image. The shirt still needs its bundled image uploaded.
+
+The outstanding acceptance check is an authenticated REST apply followed by a zero-change verify on Sandbox 1. The previous interactive IMS credential expired and Adobe declined renewal. After successful REST verification, check the shirt image on the indexed storefront before expanding the fixture or changing Shop's mesh.

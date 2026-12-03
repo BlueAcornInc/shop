@@ -1,0 +1,19 @@
+version: 1
+currency: USD
+products:
+  - sku: ADB154
+    type: simple
+    name: Insulated tote
+    url_key: insulated-tote
+    category: Bags
+    price: 5.00
+    image: adb154.jpg
+    quantity: 25
+  - sku: ADB169
+    type: simple
+    name: Pride at Adobe t-shirt
+    url_key: pride-at-adobe-t-shirt
+    category: Apparel/Shirts
+    price: 20.00
+    image: adb169.jpg
+    quantity: 25

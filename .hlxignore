@@ -11,3 +11,5 @@ build.mjs
 tools/picker/src/*
 cypress/
 tools/pdp-metadata/*
+fixtures/*
+tools/fixtures/*
