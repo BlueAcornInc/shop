@@ -266,11 +266,11 @@ export default async function decorate(block) {
   // URL is owned by this project; update it when search state changes.
   events.on('search/result', (payload) => {
     const url = new URL(window.location.href);
-    const request = categoryId ? {
-      ...payload.request,
-      filter: payload.request.filter.filter(({ attribute }) => !categoryAttributes.includes(attribute)),
-    } : payload.request;
-    applySearchStateToUrl(url, request);
+    const { request } = payload;
+    const filters = categoryId
+      ? request.filter.filter(({ attribute }) => !categoryAttributes.includes(attribute))
+      : request.filter;
+    applySearchStateToUrl(url, { ...request, filter: filters });
     window.history.pushState({}, '', url.toString());
   }, { eager: false });
 }
