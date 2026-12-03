@@ -13,3 +13,4 @@ cypress/
 tools/pdp-metadata/*
 fixtures/*
 tools/fixtures/*
+mesh/*
