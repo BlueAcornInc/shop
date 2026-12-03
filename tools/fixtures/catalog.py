@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 import subprocess
 from tempfile import NamedTemporaryFile
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlsplit
 
 import yaml
 
@@ -83,6 +83,10 @@ def load_catalog(path, target):
             raise ValueError(f"{sku}: invalid product specifications")
         if facts:
             p["description"] = "<ul>" + "".join(f"<li>{escape(fact)}</li>" for fact in facts) + "</ul>"
+        if "source" in p:
+            source = urlsplit(p["source"]) if isinstance(p["source"], str) else None
+            if source is None or source.scheme != "https" or not source.hostname or source.username:
+                raise ValueError(f"{sku}: expected an HTTPS product source URL")
         for key in ("quantity", "price"):
             value = p[key]
             if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
@@ -134,6 +138,8 @@ def fields(p, target):
                 categories=[target["root_category"] + "/" + path for path in p["categories"]])
     if "description" in p:
         result["description"] = p["description"]
+    if "source" in p:
+        result["original_product_url"] = p["source"]
     return result
 
 
@@ -149,8 +155,9 @@ def product_changes(current, p, target, site, categories):
     values = dict(name=current["name"], price=float(current["price"]), url_key=attrs.get("url_key"),
                   product_online=int(current["status"]),
                   visibility="Catalog, Search" if int(current["visibility"]) == 4 else None)
-    if "description" in desired:
-        values["description"] = attrs.get("description")
+    for key in ("description", "original_product_url"):
+        if key in desired:
+            values[key] = attrs.get(key)
     changed = {key: desired[key] for key, old in values.items() if old != desired[key]}
     linked = {str(i["category_id"]) for i in ext.get("category_links", [])}
     missing_paths = [path for path in p["categories"] if categories.get(path) not in linked]
