@@ -304,3 +304,7 @@
   aspect-ratio: 4 / 3;
   object-fit: contain;
 }
+
+.crown-product-details [role='tabpanel'][hidden] {
+  display: none;
+}
