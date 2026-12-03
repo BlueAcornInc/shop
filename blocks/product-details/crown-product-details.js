@@ -24,7 +24,9 @@ function mediaLink(text, url) {
 }
 
 export default function createCrownProductDetails(source, name) {
-  const { overview, features, specifications, options, photos, resources } = source;
+  const {
+    overview, features, specifications, options, photos, resources,
+  } = source;
   const sections = [];
   if (overview || features?.length) {
     const content = element('div');
@@ -95,24 +97,23 @@ export default function createCrownProductDetails(source, name) {
     panel.id = `crown-product-panel-${index}`;
     tab.setAttribute('aria-controls', panel.id);
     tab.addEventListener('click', () => selectTab(index));
+    tab.addEventListener('keydown', (event) => {
+      const next = {
+        ArrowLeft: (index + sections.length - 1) % sections.length,
+        ArrowRight: (index + 1) % sections.length,
+        Home: 0,
+        End: sections.length - 1,
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      selectTab(next);
+      tabs.children[next].focus();
+    });
     tabs.append(tab);
     panel.setAttribute('role', 'tabpanel');
     panel.setAttribute('aria-labelledby', tab.id);
     panel.tabIndex = 0;
     details.append(panel);
-  });
-  tabs.addEventListener('keydown', (event) => {
-    const selected = Array.from(tabs.children).indexOf(event.target);
-    const next = {
-      ArrowLeft: (selected + sections.length - 1) % sections.length,
-      ArrowRight: (selected + 1) % sections.length,
-      Home: 0,
-      End: sections.length - 1,
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    selectTab(next);
-    tabs.children[next].focus();
   });
   selectTab(0);
   return details;
