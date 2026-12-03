@@ -30,6 +30,7 @@ import { readBlockConfig as readShopMediaConfig } from '../../scripts/aem.js';
 // Libs
 import { rootLink, fetchPlaceholders } from '../../scripts/commerce.js';
 import { createForkliftInquiry, forkliftMode } from '../../scripts/crown-forklift.js';
+import createCrownProductDetails from './crown-product-details.js';
 
 // Initializers
 import { IMAGES_SIZES } from '../../scripts/initializers/pdp.js';
@@ -117,6 +118,7 @@ export default async function decorate(block) {
         <div class="product-details__attributes"></div>
         <p class="product-details__source" hidden></p>
       </div>
+      <div class="product-details__information" hidden></div>
     </div>
   `);
 
@@ -139,6 +141,8 @@ export default async function decorate(block) {
   const $description = fragment.querySelector('.product-details__description');
   const $attributes = fragment.querySelector('.product-details__attributes');
   const $source = fragment.querySelector('.product-details__source');
+  const $information = fragment.querySelector('.product-details__information');
+  let detailSku;
   let sourceIndex;
   const updateSource = async () => {
     const current = product;
@@ -147,18 +151,25 @@ export default async function decorate(block) {
       ({ id, value }) => id === 'original_product_url' && value,
     );
     $source.hidden = true;
-    if (hasAttribute || (!sku?.startsWith('CROWN-FL-') && sku !== 'CROWN-POC-WP3200')) return;
+    if (!sku?.startsWith('CROWN-FL-') && sku !== 'CROWN-POC-WP3200') return;
 
     sourceIndex ??= fetch(rootLink('/forklift-product-sources.json'))
       .then((response) => (response.ok ? response.json() : null))
       .then((sheet) => sheet?.data || [])
       .catch(() => []);
     const source = (await sourceIndex).find((row) => row.sku === sku);
-    const link = originalProductLink(source?.url);
-    if (link && product === current) {
+    if (!source || product !== current) return;
+    const link = !hasAttribute && originalProductLink(source.url);
+    if (link) {
       $source.replaceChildren(link);
       $source.hidden = false;
     }
+    if (detailSku === sku) return;
+    detailSku = sku;
+    const details = createCrownProductDetails(source, current.name);
+    $information.replaceChildren(...(details ? [details] : []));
+    $information.hidden = !details;
+    $description.hidden = !!details;
   };
 
   const mode = forkliftMode(product?.sku || window.location.pathname.split('/').filter(Boolean).at(-1));
