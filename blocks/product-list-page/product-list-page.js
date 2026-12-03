@@ -78,7 +78,7 @@ export default async function decorate(block) {
   const visibilityFilter = { attribute: 'visibility', in: ['Search', 'Catalog, Search'] };
   const categoryId = config['category-id'];
   const categoryAttributes = ['categoryIds', 'categoryPath'];
-  const userFilters = searchState.filter(({ attribute }) => attribute !== 'visibility'
+  const userFilters = searchState.filter.filter(({ attribute }) => attribute !== 'visibility'
     && (!categoryId || !categoryAttributes.includes(attribute)));
 
   // Normalize URL (e.g. pipe-separated filter values)
@@ -266,11 +266,11 @@ export default async function decorate(block) {
   // URL is owned by this project; update it when search state changes.
   events.on('search/result', (payload) => {
     const url = new URL(window.location.href);
-    const request = categoryId ? {
-      ...payload.request,
-      filter: payload.request.filter(({ attribute }) => !categoryAttributes.includes(attribute)),
-    } : payload.request;
-    applySearchStateToUrl(url, request);
+    const { request } = payload;
+    const filters = categoryId
+      ? request.filter.filter(({ attribute }) => !categoryAttributes.includes(attribute))
+      : request.filter;
+    applySearchStateToUrl(url, { ...request, filter: filters });
     window.history.pushState({}, '', url.toString());
   }, { eager: false });
 }
