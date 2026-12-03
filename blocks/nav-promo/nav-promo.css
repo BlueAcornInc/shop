@@ -1,0 +1,50 @@
+.nav-promo {
+  min-width: 0;
+  padding: 0 14px 14px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--nav-promo-background, #fff4e4);
+  color: var(--nav-promo-text-color, #30281d);
+  white-space: normal;
+}
+
+.nav-promo picture {
+  display: block;
+  margin: 0 -14px;
+  background: var(--nav-promo-image-background, #fff);
+}
+
+.nav-promo picture img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: var(--nav-promo-image-position, center);
+}
+
+.nav-promo :is(h3, p) {
+  margin: 10px 0 0;
+}
+
+.nav-promo h3 {
+  font: 700 17px/1.25 var(--type-base-font-family, Arial, sans-serif);
+}
+
+.nav-promo p {
+  font: 400 14px/1.4 var(--type-base-font-family, Arial, sans-serif);
+}
+
+.nav-promo a.nav-promo-action:any-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 5px;
+  background: var(--nav-promo-action-background, #30302f);
+  color: var(--nav-promo-action-color, white);
+  font-weight: 700;
+}
+
+.nav-promo .nav-promo-action:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
