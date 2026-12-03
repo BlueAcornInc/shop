@@ -17,9 +17,8 @@ footer.footer-wrapper .section:has(.resource-footer) {
   display: block;
   width: min(170px, 100%);
   height: auto;
-  padding: 8px;
-  background: white;
-  border-radius: 3px;
+  padding: 0;
+  filter: brightness(0) invert(1);
 }
 
 .resource-footer nav :is(h2, h3, p, ul) {
@@ -48,3 +47,10 @@ footer.footer-wrapper .section:has(.resource-footer) {
 }
 
 .resource-footer nav a:is(:hover, :focus-visible) { color: white; }
+
+.resource-footer nav > :first-child p + p {
+  margin-top: 12px;
+  color: #d4d4d4;
+  font-size: 14px;
+  line-height: 1.45;
+}

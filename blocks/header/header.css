@@ -347,9 +347,10 @@ header nav .nav-tools-wrapper>button {
   width: 40px;
 }
 
-header.header-wrapper nav .nav-tools-wrapper > button {
-  color: var(--shop-on-masthead, var(--header-text-color));
-  filter: none;
+/* Center icons independently of button text baselines. */
+header.header-wrapper nav .nav-tools-wrapper {
+  display: flex;
+  align-items: center;
 }
 
 header nav .nav-sections .authCombineNavElement button {
@@ -553,6 +554,18 @@ header .nav-search-input .search_autocomplete .popover-container {
   @supports (height: 90svh) {
     max-height: 90svh;
   }
+}
+
+header.header-wrapper nav .nav-tools .nav-tools-wrapper > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--shop-on-masthead, var(--header-text-color));
+  filter: none;
 }
 
 /* CSS for auth dropdown */
@@ -994,4 +1007,23 @@ header.header-wrapper nav .nav-tools button.nav-cart-button[data-count]::after {
   height: 16px;
   font: 600 11px/1 sans-serif;
   border-radius: 8px;
+}
+
+@media (max-width: 899px) {
+  header.header-wrapper nav[aria-expanded="false"] .nav-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  header.header-wrapper nav[aria-expanded="false"] .nav-brand img {
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  header.header-wrapper nav[aria-expanded="false"] .nav-hamburger { margin-left: 0; }
+  header.header-wrapper nav[aria-expanded="false"] .nav-tools { flex: none; }
+}
+
+@media (max-width: 379px) {
+  header.header-wrapper nav[aria-expanded="false"] { padding-inline: 6px; }
 }

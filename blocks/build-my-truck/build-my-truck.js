@@ -78,15 +78,19 @@ export default function decorate(block) {
         <form data-configure>
           <h3 tabindex="-1" data-editor-title>Configure a truck</h3>
           <div class="truck-fields">
-            <label>Starting configuration<select name="preset">
-              <option value="">Custom options</option>
-              <option value="standard">Standard starting configuration</option>
-              <option value="captured">Captured freezer build</option>
-            </select></label>
+            <fieldset class="truck-presets">
+              <legend>Starting configuration</legend>
+              <button type="button" data-preset="standard">Standard configuration</button>
+              <button type="button" data-preset="captured">Captured freezer build</button>
+            </fieldset>
             ${Object.entries(options).map(([key, { label, values }]) => `
-              <label>${label}<select name="${key}">
-                ${Object.entries(values).map(([id, value]) => `<option value="${id}">${value}</option>`).join('')}
-              </select></label>`).join('')}
+              <details class="truck-option"${key === 'forks' ? ' open' : ''}>
+                <summary><strong>${label}</strong><span data-selected="${key}"></span></summary>
+                <fieldset><legend>${label}</legend>
+                  ${Object.entries(values).map(([id, value]) => `
+                    <label><input type="radio" name="${key}" value="${id}"><span>${value}</span></label>`).join('')}
+                </fieldset>
+              </details>`).join('')}
             <label>Quantity<input name="quantity" type="number" min="1" max="99" step="1" value="1" required></label>
           </div>
           <fieldset>
@@ -174,6 +178,7 @@ export default function decorate(block) {
     Object.entries(line?.selections ?? presets.standard).forEach(([name, value]) => {
       editor.elements.namedItem(name).value = value;
     });
+    reflectChoices();
     if (line) {
       editor.elements.namedItem('quantity').value = line.quantity;
       editor.querySelectorAll('[name="interests"]').forEach((field) => { field.checked = line.interests.includes(field.value); });
@@ -267,13 +272,29 @@ export default function decorate(block) {
     });
   }
 
-  editor.elements.namedItem('preset').addEventListener('change', ({ target }) => {
-    Object.entries(presets[target.value] ?? {}).forEach(([name, value]) => {
-      editor.elements.namedItem(name).value = value;
+  function reflectChoices() {
+    const selected = {};
+    Object.entries(options).forEach(([key, group]) => {
+      selected[key] = editor.elements.namedItem(key).value;
+      find(`[data-selected="${key}"]`).textContent = group.values[selected[key]] || '';
+    });
+    editor.querySelectorAll('[data-preset]').forEach((control) => {
+      const preset = presets[control.dataset.preset];
+      const matches = Object.entries(preset).every(([name, id]) => selected[name] === id);
+      control.setAttribute('aria-pressed', String(matches));
+    });
+  }
+
+  editor.querySelectorAll('[data-preset]').forEach((control) => {
+    control.addEventListener('click', () => {
+      Object.entries(presets[control.dataset.preset]).forEach(([name, value]) => {
+        editor.elements.namedItem(name).value = value;
+      });
+      reflectChoices();
     });
   });
-  Object.keys(options).forEach((name) => {
-    editor.elements.namedItem(name).addEventListener('change', () => { editor.elements.namedItem('preset').value = ''; });
+  editor.addEventListener('change', ({ target }) => {
+    if (target.type === 'radio') reflectChoices();
   });
   editor.addEventListener('submit', (event) => {
     event.preventDefault();
