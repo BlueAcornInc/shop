@@ -1065,7 +1065,7 @@ header.header-wrapper nav .nav-tools button.nav-cart-button[data-count]::after {
   }
 }
 
-@media (width < 900px) {
+@media (max-width: 899px) {
   header.header-wrapper nav .nav-sections .nav-drop.active > .submenu-wrapper:has(> .nav-promo) {
     padding-bottom: 16px;
     overflow-y: auto;
