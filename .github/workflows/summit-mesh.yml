@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Create the gateway once or update an existing gateway
+        description: Create, update, or verify the SummitShop gateway
         type: choice
         options:
           - update
           - create
+          - status
         default: update
         required: true
 
@@ -57,17 +58,21 @@ jobs:
           aio console:project:select 4566206088345492307
           aio console:workspace:select 4566206088345861673
 
-      - name: Create or update the gateway
+      - name: Deploy or check the gateway
         env:
           OPERATION: ${{ inputs.operation }}
         run: |
           case "$OPERATION" in
             create) aio api-mesh:create -c mesh/summit-sandbox1.json ;;
             update) aio api-mesh:update -c mesh/summit-sandbox1.json ;;
+            status) ;;
             *) exit 2 ;;
           esac
           for attempt in {1..24}; do
-            status=$(NO_COLOR=1 aio api-mesh:status)
+            if ! status=$(NO_COLOR=1 aio api-mesh:status 2>&1); then
+              printf '%s\n' "$status"
+              exit 1
+            fi
             printf '%s\n' "$status"
             case "$status" in
               *"Mesh was built successfully"*) exit 0 ;;
