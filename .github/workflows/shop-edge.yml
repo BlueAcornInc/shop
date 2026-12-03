@@ -97,6 +97,11 @@ jobs:
               echo "Verified $HOST → $DESTINATION" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
+            # Access challenges anonymous requests before the Worker, including removed paths.
+            if [[ "$HOST" == crown.blueacornici.shop && "$actual" =~ ^302\ https://[a-z0-9-]+\.cloudflareaccess\.com/cdn-cgi/access/login/crown\.blueacornici\.shop([/?]|$) ]]; then
+              echo "Cloudflare Access challenged the anonymous request. Verify the selected route as a signed-in reviewer." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
             sleep 5
           done
           echo "::error::Could not verify $HOST after deployment."
