@@ -29,6 +29,7 @@ import { readBlockConfig as readShopMediaConfig } from '../../scripts/aem.js';
 
 // Libs
 import { rootLink, fetchPlaceholders } from '../../scripts/commerce.js';
+import { createForkliftInquiry, forkliftMode } from '../../scripts/crown-forklift.js';
 
 // Initializers
 import { IMAGES_SIZES } from '../../scripts/initializers/pdp.js';
@@ -125,7 +126,20 @@ export default async function decorate(block) {
   const $description = fragment.querySelector('.product-details__description');
   const $attributes = fragment.querySelector('.product-details__attributes');
 
+  const mode = forkliftMode(product?.sku || window.location.pathname.split('/').filter(Boolean).at(-1));
+  const addInquiry = () => {
+    if (mode && product && !block.querySelector('.forklift-inquiry')) {
+      $addToCart.closest('.product-details__configuration').after(createForkliftInquiry(product, mode));
+    }
+  };
+  if (mode) {
+    $quantity.hidden = true;
+    $addToCart.hidden = true;
+    block.classList.add('forklift-request');
+    if (mode === 'reconditioned') block.classList.add('forklift-reconditioned');
+  }
   block.replaceChildren(fragment);
+  addInquiry();
 
   const gallerySlots = {
     CarouselThumbnail: (ctx) => {
@@ -246,6 +260,7 @@ export default async function decorate(block) {
     children: (labels.Global?.AddProductToCart ?? 'Add to cart'),
     icon: h(Icon, { source: 'Cart' }),
     onClick: async () => {
+      if (mode) return;
       const buttonActionText = isUpdateMode
         ? (labels.Global?.UpdatingInCart ?? 'Updating cart…')
         : (labels.Global?.AddingToCart ?? 'Adding to cart…');
@@ -342,6 +357,7 @@ export default async function decorate(block) {
   // Lifecycle Events
   events.on('pdp/data', (data) => {
     product = data?.sku ? data : product;
+    addInquiry();
     isOutOfStock = data?.inStock === false;
     addToCart.setProps((prev) => ({ ...prev, disabled: isOutOfStock }));
     updateAddToCartButtonText(addToCart, isUpdateMode, labels, getProductName());

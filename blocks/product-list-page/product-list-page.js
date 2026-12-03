@@ -23,6 +23,7 @@ import { fetchPlaceholders, getProductLink } from '../../scripts/commerce.js';
 import { getSearchStateFromUrl, applySearchStateToUrl } from './search-url.js';
 
 // Initializers
+import { forkliftMode, forkliftAction } from '../../scripts/crown-forklift.js';
 import '../../scripts/initializers/search.js';
 import '../../scripts/initializers/wishlist.js';
 
@@ -75,7 +76,10 @@ export default async function decorate(block) {
 
   // Default visibility filter for all of our requests
   const visibilityFilter = { attribute: 'visibility', in: ['Search', 'Catalog, Search'] };
-  const userFilters = searchState.filter.filter((f) => f.attribute !== 'visibility');
+  const categoryId = config['category-id'];
+  const categoryAttributes = ['categoryIds', 'categoryPath'];
+  const userFilters = searchState.filter(({ attribute }) => attribute !== 'visibility'
+    && (!categoryId || !categoryAttributes.includes(attribute)));
 
   // Normalize URL (e.g. pipe-separated filter values)
   const normalizedUrl = new URL(window.location.href);
@@ -83,7 +87,7 @@ export default async function decorate(block) {
   window.history.replaceState({}, '', normalizedUrl.toString());
 
   // Request search based on the page type on block load
-  if (config.urlpath) {
+  if (categoryId || config.urlpath) {
     // If it's a category page...
     await search({
       phrase: '', // search all products in the category
@@ -91,7 +95,9 @@ export default async function decorate(block) {
       pageSize,
       sort: searchState?.sort?.length ? searchState.sort : [{ attribute: 'position', direction: 'DESC' }],
       filter: [
-        { attribute: 'categoryPath', eq: config.urlpath }, // Add category filter
+        categoryId
+          ? { attribute: 'categoryIds', eq: categoryId }
+          : { attribute: 'categoryPath', eq: config.urlpath },
         // Always add visibility filter to the request
         visibilityFilter,
         ...userFilters,
@@ -123,12 +129,14 @@ export default async function decorate(block) {
     const buy = labels.Global?.AddProductToCart ?? 'Add to cart';
     const choose = labels.Global?.ChooseOptions ?? 'Choose options';
 
-    if (requiresPdpConfiguration(product)) {
+    const mode = forkliftMode(product.sku);
+    if (mode || requiresPdpConfiguration(product)) {
+      const action = mode ? forkliftAction(mode) : choose;
       const button = document.createElement('div');
       UI.render(Button, {
-        'aria-label': `${choose} for ${productName}`,
-        children: choose,
-        icon: Icon({ source: 'Cart' }),
+        'aria-label': `${action} for ${productName}`,
+        children: action,
+        ...(mode ? {} : { icon: Icon({ source: 'Cart' }) }),
         href: getProductLink(product.urlKey, product.sku),
         variant: 'primary',
       })(button);
@@ -199,6 +207,21 @@ export default async function decorate(block) {
             },
           });
         },
+        ProductPrice: (ctx) => {
+          const mode = forkliftMode(ctx.product?.sku);
+          if (!mode) return;
+          const price = document.createElement('span');
+          const amount = ctx.product.price?.final?.amount;
+          if (mode === 'reconditioned' && amount?.currency) {
+            const formatted = new Intl.NumberFormat(document.documentElement.lang, {
+              style: 'currency', currency: amount.currency, maximumFractionDigits: 0,
+            }).format(amount.value);
+            price.textContent = `Starting at ${formatted}`;
+          } else {
+            price.textContent = mode === 'rental' ? 'Rental rates on request' : 'Request quote for price';
+          }
+          ctx.replaceWith(price);
+        },
         ProductActions: (ctx) => {
           const actionsWrapper = document.createElement('div');
           actionsWrapper.className = 'product-discovery-product-actions';
@@ -243,7 +266,11 @@ export default async function decorate(block) {
   // URL is owned by this project; update it when search state changes.
   events.on('search/result', (payload) => {
     const url = new URL(window.location.href);
-    applySearchStateToUrl(url, payload.request);
+    const request = categoryId ? {
+      ...payload.request,
+      filter: payload.request.filter(({ attribute }) => !categoryAttributes.includes(attribute)),
+    } : payload.request;
+    applySearchStateToUrl(url, request);
     window.history.pushState({}, '', url.toString());
   }, { eager: false });
 }

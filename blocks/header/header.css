@@ -1027,3 +1027,50 @@ header.header-wrapper nav .nav-tools button.nav-cart-button[data-count]::after {
 @media (max-width: 379px) {
   header.header-wrapper nav[aria-expanded="false"] { padding-inline: 6px; }
 }
+
+header.header-wrapper nav .nav-sections .nav-drop.nav-forklifts .forklift-shop-link > a {
+  font-weight: 700;
+  background: #fff2de;
+  color: #4c2d00;
+}
+
+@media (min-width: 900px) {
+  header.header-wrapper nav .nav-sections .nav-forklifts[aria-expanded='true'] > .submenu-wrapper {
+    width: min(710px, 82vw);
+    max-width: none;
+    padding: 16px;
+  }
+
+  header.header-wrapper nav .nav-sections .nav-forklifts[aria-expanded='true'] > .submenu-wrapper > ul {
+    grid-template-columns: minmax(150px, 1fr) minmax(175px, 1.4fr) minmax(130px, .8fr);
+    grid-template-rows: repeat(8, auto);
+    grid-auto-flow: column;
+    gap: 2px 12px;
+  }
+
+  header.header-wrapper nav .nav-sections .nav-forklifts .forklift-category-link {
+    grid-column: 1;
+    font-weight: 700;
+  }
+
+  header.header-wrapper nav .nav-sections .nav-forklifts li:not(.forklift-category-link, .forklift-shop-link) {
+    grid-column: 2;
+  }
+
+  header.header-wrapper nav .nav-sections .nav-forklifts .forklift-shop-link {
+    grid-column: 3;
+    grid-row: 1 / span 4;
+  }
+
+  header.header-wrapper nav .nav-sections .nav-drop.nav-forklifts .forklift-shop-link > a {
+    min-height: 100%;
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    background-image: url("https://www.crown.com/content/dam/crown/images/ecommerce/all-forklifts-wj.jpg");
+    background-repeat: no-repeat;
+    background-position: center 35%;
+    background-size: contain;
+    text-align: center;
+  }
+}
