@@ -50,19 +50,23 @@ function updateAddToCartButtonText(addToCartInstance, inCart, labels, productNam
   }
 }
 
+function originalProductLink(url) {
+  if (typeof url !== 'string' || !url.startsWith('https://shop.crown.com/')) return null;
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'View original product on Crown';
+  return link;
+}
+
 /**
  * Renders the original Crown URL and formats numeric attributes for display.
  */
 function formatAttributeValue(value, id) {
   const trimmed = value.trim();
   if (id === 'original_product_url') {
-    if (!trimmed.startsWith('https://shop.crown.com/')) return '';
-    const link = document.createElement('a');
-    link.href = trimmed;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = 'View original product on Crown';
-    return link.outerHTML;
+    return originalProductLink(trimmed)?.outerHTML || '';
   }
   if (!/^[+-]?\d+(\.\d+)?$/.test(trimmed)) return value;
   return new Intl.NumberFormat(document.documentElement.lang).format(Number(trimmed));
@@ -111,6 +115,7 @@ export default async function decorate(block) {
         </div>
         <div class="product-details__description"></div>
         <div class="product-details__attributes"></div>
+        <p class="product-details__source" hidden></p>
       </div>
     </div>
   `);
@@ -133,6 +138,28 @@ export default async function decorate(block) {
   const $addToCartStatus = fragment.querySelector('.product-details__add-to-cart-status');
   const $description = fragment.querySelector('.product-details__description');
   const $attributes = fragment.querySelector('.product-details__attributes');
+  const $source = fragment.querySelector('.product-details__source');
+  let sourceIndex;
+  const updateSource = async () => {
+    const current = product;
+    const sku = current?.sku;
+    const hasAttribute = current?.attributes?.some(
+      ({ id, value }) => id === 'original_product_url' && value,
+    );
+    $source.hidden = true;
+    if (hasAttribute || (!sku?.startsWith('CROWN-FL-') && sku !== 'CROWN-POC-WP3200')) return;
+
+    sourceIndex ??= fetch(rootLink('/forklift-product-sources.json'))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((sheet) => sheet?.data || [])
+      .catch(() => []);
+    const source = (await sourceIndex).find((row) => row.sku === sku);
+    const link = originalProductLink(source?.url);
+    if (link && product === current) {
+      $source.replaceChildren(link);
+      $source.hidden = false;
+    }
+  };
 
   const mode = forkliftMode(product?.sku || window.location.pathname.split('/').filter(Boolean).at(-1));
   const addInquiry = () => {
@@ -366,6 +393,7 @@ export default async function decorate(block) {
   events.on('pdp/data', (data) => {
     product = data?.sku ? data : product;
     addInquiry();
+    updateSource();
     isOutOfStock = data?.inStock === false;
     addToCart.setProps((prev) => ({ ...prev, disabled: isOutOfStock }));
     updateAddToCartButtonText(addToCart, isUpdateMode, labels, getProductName());
