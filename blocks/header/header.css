@@ -937,13 +937,20 @@ body:has(.seller-assisted-buying-banner) {
   }
 }
 
-/* The v12 submenu owns the flyout surface. The list inside sizes to it. */
+/* Align plain links and flyout triggers within the same desktop navigation row. */
 @media (min-width: 900px) {
-  header.header-wrapper nav .nav-sections .default-content-wrapper > ul > .nav-drop {
-    position: relative;
+  header.header-wrapper nav .nav-sections .default-content-wrapper > ul > li {
     display: flex;
     align-items: center;
     height: var(--nav-height);
+  }
+
+  header.header-wrapper nav .nav-sections .default-content-wrapper > ul > li > p {
+    margin: 0;
+  }
+
+  header.header-wrapper nav .nav-sections .default-content-wrapper > ul > .nav-drop {
+    position: relative;
   }
 
   header.header-wrapper nav .nav-sections .nav-drop[aria-expanded='true'] > .submenu-wrapper {
