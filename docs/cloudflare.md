@@ -14,7 +14,7 @@ In **Actions → Shop front door → Run workflow**, select **main** and fill ou
 | Origin URL | `https://crown--scg-crown--blueacorninc.aem.live/` | Leave blank |
 | Remove subdomain | Unchecked | Checked |
 
-Run the workflow. An add or update redirects the selected hostname to the Adobe origin, preserving the path, query and Adobe sign-in. Removal makes the hostname return 404. Repeat an add to restore it. The job checks the selected hostname and records the result in the run summary. Pull requests run only tests and packaging.
+For a standard mapping, an add or update redirects the hostname to Adobe and preserves the path and query. Removing the mapping makes the Worker return 404. Repeat an add to restore it. Crown uses [reviewer sign-in](#crown-reviewer-sign-in), so Cloudflare challenges anonymous visitors before the Worker sees the request, even after removal. The workflow records which response it observed. Verify changes to Crown in a signed-in session. Pull requests run only tests and packaging.
 
 Maintainers need GitHub write access. The job uses GitHub environment secrets. Wildcard DNS and the existing Worker route cover subdomains. The apex and the separately routed `apps` and `staging` hosts are managed outside this form.
 
@@ -33,14 +33,28 @@ Use the [Cloudflare account-token page](https://dash.cloudflare.com/?to=/:accoun
 
 ## Crown reviewer sign-in
 
-The default Crown front door redirects to Adobe for Sidekick sign-in. The optional reviewer mode keeps the storefront and its asset requests on [crown.blueacornici.shop](https://crown.blueacornici.shop/). Reviewers open the same URL on a phone or computer, enter an approved work email, and enter the code Cloudflare sends. Authors continue using [Crown preview](https://crown--scg-crown--blueacorninc.aem.page/) and [published Crown](https://crown--scg-crown--blueacorninc.aem.live/) with Sidekick. Commerce Admin has its own permissions.
+Open [Build My Truck](https://crown.blueacornici.shop/build-my-truck) on a phone, tablet or computer. Enter your approved work email, then enter the one-time PIN from Cloudflare. The browser returns to the requested storefront page on `crown.blueacornici.shop`. A reviewer session lasts eight hours. Reviewers only need a browser and access to their mailbox. Authors use Sidekick at [Crown preview](https://crown--scg-crown--blueacorninc.aem.page/). Commerce Admin has separate permissions.
+
+### Add or remove a reviewer
+
+In the **Blue Acorn DevOps** Cloudflare account, open **Zero Trust → Access controls → Policies → Crown sandbox reviewers**. The **Crown storefront review** application uses this policy for all paths on the Crown hostname.
+
+- **Add someone.** Under the **Allow** policy’s **Include → Emails** rule, add their exact work address and save. Share the branded storefront URL. The list includes individual addresses at `blueacornici.com` and `groupinfosys.com`. For a future Crane reviewer, add their individual `@crane.com` address the same way. An **Emails ending in** rule would grant eligibility to the entire domain.
+- **Remove someone.** Remove all their listed addresses and save. Revoke their active Access session if access needs to end immediately.
+- **Verify.** Open the branded link in a private browser, sign in with an approved address and load Build My Truck. The address bar should still show `crown.blueacornici.shop`. An anonymous redirect to Cloudflare confirms only that the login gate is active.
+
+Reviewer changes take effect through Cloudflare policy. Use the [Shop front door workflow](https://github.com/BlueAcornInc/shop/actions/workflows/shop-edge.yml) when changing the storefront destination.
+
+### How the request reaches Adobe
+
+Cloudflare Access checks the email policy. The `shop-edge` Worker checks the authenticated application audience against `CROWN_ACCESS_AUD` and requires an email identity. It fetches the published Crown page using the server-side `AEM_TOKEN_SCG_CROWN` credential and returns the page under the branded hostname with private, no-store cache headers. Browser cookies and reviewer credentials stay off the Adobe origin request.
 
 ### One-time setup for the Access administrator
 
 1. Enable Zero Trust in the **Blue Acorn DevOps** account. Add the **One-time PIN** identity provider.
 2. Create a self-hosted Access application for exactly `crown.blueacornici.shop`, all paths. Create an **Allow** policy with individual **Emails** entries for Doug Hatcher, Tera Simon, Patrick Johns, Tyler Craft, Gary Howell and Scott Schermer. Use their confirmed work addresses, including Gary’s groupinfosys.com address. Select the PIN provider, use an eight-hour session, and leave Bypass and domain-wide policies off.
-3. Deploy the reviewer-capable Worker using the existing Shop front door workflow. In the production Worker settings, set `CROWN_ACCESS_AUD` to that Access application's audience tag. Keep the existing encrypted `AEM_TOKEN_SCG_CROWN`. Cloudflare validates the login before invoking the Worker. The Worker checks the authenticated app audience and email, then reads published content with the site token. Visitor cookies and credentials stay off the origin request.
+3. Deploy the reviewer-capable Worker using the existing Shop front door workflow. In the production Worker settings, set `CROWN_ACCESS_AUD` to that Access application's audience tag. Keep the existing encrypted `AEM_TOKEN_SCG_CROWN`.
 4. Open the branded product link in a private browser on iOS. Verify the email challenge, complete it with an allowed address, then open the WP 3200, change fork length and open the cart. Confirm the address bar stays branded. Open the direct Adobe preview separately to test Sidekick. Anonymous workflow checks only confirm the Access challenge. Verify any add, change or removal behind that challenge in an authenticated session.
-5. To revoke one reviewer, remove their email from the policy and revoke their active Access session. To restore Adobe redirect mode, remove the Worker audience variable first, confirm an authorized visit redirects to Adobe, then remove the Crown-specific Access application if appropriate.
+5. To restore Adobe redirect mode, remove the Worker audience variable first, confirm an authorized visit redirects to Adobe, then remove the Crown-specific Access application if appropriate.
 
 [Cloudflare hostname protection and Worker identity](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) · [One-time PIN setup](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/)
