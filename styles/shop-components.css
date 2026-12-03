@@ -27,6 +27,12 @@ header .nav-brand img {
   object-fit: contain;
 }
 
+@media (min-width: 900px) {
+  header.header-wrapper nav .nav-sections {
+    margin-inline-start: clamp(16px, 2.25vw, 32px);
+  }
+}
+
 header nav .nav-sections a, header nav .nav-tools > a, header nav .nav-tools > button {
   color: inherit;
 }
