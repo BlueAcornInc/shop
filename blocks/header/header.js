@@ -156,10 +156,11 @@ function setupSubmenu(navSection) {
     const header = subMenuHeader.cloneNode(true);
     const title = document.createElement('h6');
     title.classList.add('submenu-title');
-    title.textContent = label.textContent;
+    const sectionLink = navSection.querySelector(':scope > a, :scope > p > a');
+    title.textContent = sectionLink?.textContent || label?.textContent;
 
     wrapper.classList.add('submenu-wrapper');
-    if (navSection.querySelector(':scope > a')?.pathname === '/forklifts') {
+    if (sectionLink?.pathname === '/forklifts') {
       navSection.classList.add('nav-forklifts');
       Array.from(submenu.children).forEach((item, index, items) => {
         if (index < 3) item.classList.add('forklift-category-link');
