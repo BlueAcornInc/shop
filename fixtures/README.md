@@ -1,6 +1,6 @@
 # Shop sandbox catalog
 
-The Summit Shop pilot contains two simple SKUs from the early-access catalog. ADB154 is the $5 insulated tote. ADB169 is the $20 Pride at Adobe t-shirt. Their names, prices, URL keys and JPEGs come from the source catalog. Each starts with 25 units of synthetic demo stock. The fixture controls the absolute on-hand quantity at its configured source.
+The Summit Shop pilot contains three simple SKUs from the early-access catalog. ADB154 is the $5 insulated tote. ADB169 is the $20 Pride at Adobe t-shirt. ADB102 is the $2.95 Gift Packaging SKU. Their names, prices, URL keys and JPEGs come from the source catalog. Each starts with 25 units of synthetic demo stock. The fixture controls the absolute on-hand quantity at its configured source.
 
 Sandbox 1 has a dedicated website `shop_demo`, store `shop_demo_store`, view `shop_demo_us` and category root `Summit Shop Demo Catalog`. The early-access storefront still uses its original mesh. Import and storefront cutover are independent.
 
@@ -39,6 +39,8 @@ On December 2, 2026, the native Admin import created both products. Shop-scoped 
 The SummitShop workspace now has an Adobe Commerce OAuth Server-to-Server credential. A live REST plan, apply and verify all reported zero changes against Sandbox 1. The pilot was already in sync, so that run made no writes. Shop's storefront API also returned both indexed image URLs. [Adobe Developer Console workspace](https://developer.adobe.com/console/projects/35582/4566206088345492307/workspaces/4566206088345861673/details)
 
 API Mesh is attached to the workspace with an API key scoped to the planned Shop preview and local development. Deploying and testing the new gateway is tracked in the migration issue. [Shop migration issue](https://github.com/BlueAcornInc/shop/issues/9)
+
+A subsequent live REST apply created ADB102, set its demo stock and uploaded its bundled image. A repeat plan reported zero changes.
 
 ## Deploy the Summit Shop Mesh
 
