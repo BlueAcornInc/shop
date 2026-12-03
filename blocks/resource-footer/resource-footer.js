@@ -46,7 +46,8 @@ async function appendPageLinks(block, resources) {
   });
 
   const productSku = path.match(/^\/products\/[^/]+\/([\w-]+)$/)?.[1];
-  const editPath = productSku ? '/products/default' : (path === '/' ? '/index' : path);
+  const authoredPath = path === '/' ? '/index' : path;
+  const editPath = productSku ? '/products/default' : authoredPath;
   if (productSku || path === '/' || authored.has(path)) {
     const edit = new URL(workspace.href);
     edit.hash = `/blueacorninc/scg-crown${editPath}`;
