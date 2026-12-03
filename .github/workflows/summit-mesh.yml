@@ -66,4 +66,16 @@ jobs:
             update) aio api-mesh:update -c mesh/summit-sandbox1.json ;;
             *) exit 2 ;;
           esac
-          aio api-mesh:status
+          for attempt in {1..24}; do
+            status=$(NO_COLOR=1 aio api-mesh:status)
+            printf '%s\n' "$status"
+            case "$status" in
+              *"Mesh was built successfully"*) exit 0 ;;
+              *"Mesh build has errors"*) exit 1 ;;
+              *"Mesh is currently building"*|*"Mesh is awaiting processing"*) ;;
+              *) echo "Unrecognized Mesh deployment status"; exit 1 ;;
+            esac
+            if [ "$attempt" -lt 24 ]; then sleep 30; fi
+          done
+          echo "Timed out waiting for the Mesh deployment"
+          exit 1
