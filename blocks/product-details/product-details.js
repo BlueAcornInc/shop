@@ -51,11 +51,19 @@ function updateAddToCartButtonText(addToCartInstance, inCart, labels, productNam
 }
 
 /**
- * Formats numeric attribute values for display (e.g., "10.000000" → "10").
- * Non-numeric values are returned as-is.
+ * Renders the original Crown URL and formats numeric attributes for display.
  */
-function formatNumericAttributeValue(value) {
+function formatAttributeValue(value, id) {
   const trimmed = value.trim();
+  if (id === 'original_product_url') {
+    if (!trimmed.startsWith('https://shop.crown.com/')) return '';
+    const link = document.createElement('a');
+    link.href = trimmed;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'View original product on Crown';
+    return link.outerHTML;
+  }
   if (!/^[+-]?\d+(\.\d+)?$/.test(trimmed)) return value;
   return new Intl.NumberFormat(document.documentElement.lang).format(Number(trimmed));
 }
@@ -244,7 +252,7 @@ export default async function decorate(block) {
 
     // Attributes
     pdpRendered.render(ProductAttributes, {
-      formatValue: formatNumericAttributeValue,
+      formatValue: formatAttributeValue,
     })($attributes),
 
     // Wishlist button - WishlistToggle Container
