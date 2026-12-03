@@ -34,6 +34,6 @@ Run the regression suite with `uv run --with PyYAML==6.0.3 python -m unittest di
 
 ## Pilot handoff
 
-On December 2, 2026, the native Admin import created both products. Shop-scoped GraphQL subsequently returned both in stock at their fixture prices. A guest cart accepted one of each with zero user errors. The same SKU lookup in the Crown view returned only Crown's pallet jack when queried alongside the two Shop SKUs. The tote has a base image. The shirt still needs its bundled image uploaded.
+On December 2, 2026, the native Admin import created both products. Shop-scoped GraphQL subsequently returned both in stock at their fixture prices. A guest cart accepted one of each with zero user errors. The same SKU lookup in the Crown view returned only Crown's pallet jack when queried alongside the two Shop SKUs. Both bundled JPEGs were uploaded in Commerce Admin. The shirt save was confirmed by reopening its gallery and checking the Base, Small and Thumbnail roles. Both image URLs returned a JPEG from the Commerce media host.
 
-The outstanding acceptance check is an authenticated REST apply followed by a zero-change verify on Sandbox 1. The previous interactive IMS credential expired and Adobe declined renewal. After successful REST verification, check the shirt image on the indexed storefront before expanding the fixture or changing Shop's mesh.
+The outstanding acceptance check is an authenticated REST apply followed by a zero-change verify on Sandbox 1. The previous interactive IMS credential expired and Adobe declined renewal. After successful REST verification, confirm the Shop storefront index returns both image URLs before expanding the fixture or changing Shop's mesh.
