@@ -39,7 +39,7 @@ function closeOnEscape(e) {
     } else if (!isDesktop.matches) {
       toggleMenu(nav, navSections);
       overlay.classList.remove('show');
-      nav.querySelector('button').focus();
+      nav.querySelector('.nav-hamburger button').focus();
       const navWrapper = document.querySelector('.nav-wrapper');
       navWrapper.classList.remove('active');
     }
@@ -231,6 +231,20 @@ export default async function decorate(block) {
     const section = nav.children[i] ?? nav.appendChild(document.createElement('div'));
     section.classList.add(`nav-${c}`);
   });
+
+  const crownUtility = nav.querySelector('.crown-nav-utility');
+  const crownActions = nav.querySelector('.crown-nav-actions');
+  const crownActionLinks = crownActions ? [...crownActions.querySelectorAll('a')] : [];
+  if (crownUtility && crownActions) {
+    nav.classList.add('crown-nav');
+    crownActionLinks.forEach((link) => link.classList.add('crown-nav-action'));
+    const mobileActions = document.createElement('div');
+    mobileActions.className = 'crown-mobile-actions';
+    mobileActions.append(...crownActionLinks.map((link) => link.cloneNode(true)));
+    nav.querySelector('.nav-sections').append(mobileActions);
+    crownActions.remove();
+    nav.prepend(crownUtility);
+  }
 
   const navBrand = nav.querySelector('.nav-brand');
   const brandLink = navBrand.querySelector('.button');
@@ -460,7 +474,11 @@ export default async function decorate(block) {
   </div>
   `);
 
-  navTools.append(searchFragment);
+  if (nav.classList.contains('crown-nav')) {
+    navTools.prepend(searchFragment, ...crownActionLinks);
+  } else {
+    navTools.append(searchFragment);
+  }
 
   const searchPanel = navTools.querySelector('.nav-search-panel');
   const searchButton = navTools.querySelector('.nav-search-button');
@@ -606,6 +624,11 @@ export default async function decorate(block) {
   const authMenuList = navTools.querySelector('.authenticated-user-menu');
   const authLogoutButton = navTools.querySelector('.authenticated-user-menu > li > button');
 
+  if (nav.classList.contains('crown-nav')) {
+    crownUtility.append(authButton.closest('.dropdown-wrapper'));
+    wishlistButton.closest('.wishlist-wrapper').hidden = true;
+  }
+
   // Reflect auth state and react to future changes (login/logout without a page reload).
   events.on('authenticated', (isAuthenticated) => {
     if (isAuthenticated) {
@@ -622,6 +645,10 @@ export default async function decorate(block) {
             <path d="M20 17.5c0 2.485 0 4.5-8 4.5s-8-2.015-8-4.5S7.582 13 12 13s8 2.015 8 4.5Z"></path>
           </g>
         </svg>`;
+      if (nav.classList.contains('crown-nav')) {
+        authButton.querySelector('svg').setAttribute('aria-hidden', 'true');
+        authButton.append('Sign in');
+      }
     }
   }, { eager: true });
 
@@ -757,7 +784,8 @@ export default async function decorate(block) {
     overlay.classList.toggle('show');
     toggleMenu(nav, navSections);
   });
-  nav.prepend(hamburger);
+  if (nav.classList.contains('crown-nav')) crownUtility.after(hamburger);
+  else nav.prepend(hamburger);
   nav.setAttribute('aria-expanded', 'false');
   // prevent mobile nav behavior on window resize
   toggleMenu(nav, navSections, isDesktop.matches);

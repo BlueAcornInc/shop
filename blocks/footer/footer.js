@@ -166,7 +166,21 @@ export default async function decorate(block) {
       })($storeSwitcherBtn);
     }
   }
-  while (fragment.firstElementChild) footer.append(fragment.firstElementChild);
+  const searchLink = fragment?.querySelector('.crown-footer-help p > a[href$="/search"]');
+  if (searchLink) {
+    const form = document.createElement('form');
+    form.className = 'crown-footer-search';
+    form.action = searchLink.href;
+    form.setAttribute('role', 'search');
+    form.setAttribute('aria-label', 'Footer catalog');
+    form.innerHTML = `
+      <input name="q" type="search" placeholder="Search" aria-label="Search equipment" required>
+      <button type="submit" aria-label="Search"></button>
+    `;
+    searchLink.closest('p').replaceWith(form);
+  }
+
+  while (fragment?.firstElementChild) footer.append(fragment.firstElementChild);
 
   block.append(footer);
 }

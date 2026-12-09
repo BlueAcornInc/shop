@@ -80,6 +80,61 @@ function startAutoplay(block, interval = 6000) {
   }, interval);
 }
 
+function bindStorefrontHero(block, slides) {
+  const controls = document.createElement('div');
+  controls.className = 'storefront-hero-controls';
+  controls.innerHTML = `
+    <button type="button" class="storefront-hero-prev" aria-label="Previous slide"></button>
+    <button type="button" class="storefront-hero-next" aria-label="Next slide"></button>
+    <button type="button" class="storefront-hero-rotation"></button>
+    <span class="storefront-hero-count" aria-hidden="true"></span>
+  `;
+  block.append(controls);
+
+  const [previous, next, rotation] = controls.querySelectorAll('button');
+  const count = controls.querySelector('.storefront-hero-count');
+  const slidesWrapper = block.querySelector('.carousel-slides');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let active = 0;
+  let playing = !reducedMotion.matches;
+
+  function show(index) {
+    active = (index + slides.length) % slides.length;
+    updateActiveSlide(slides[active]);
+    slides.forEach((slide, i) => { slide.inert = i !== active; });
+    count.textContent = `${active + 1} / ${slides.length}`;
+  }
+
+  function setPlaying(value) {
+    playing = value;
+    rotation.textContent = value ? 'Pause' : 'Play';
+    rotation.setAttribute('aria-label', value ? 'Pause slideshow' : 'Play slideshow');
+    slidesWrapper.setAttribute('aria-live', value ? 'off' : 'polite');
+  }
+
+  function navigate(offset) {
+    setPlaying(false);
+    show(active + offset);
+  }
+
+  previous.addEventListener('click', () => navigate(-1));
+  next.addEventListener('click', () => navigate(1));
+  rotation.addEventListener('click', () => setPlaying(!playing));
+  block.addEventListener('focusin', (event) => {
+    if (event.target !== rotation) setPlaying(false);
+  });
+  reducedMotion.addEventListener('change', (event) => {
+    if (event.matches) setPlaying(false);
+  });
+
+  show(0);
+  setPlaying(playing);
+  const timer = window.setInterval(() => {
+    if (!block.isConnected) window.clearInterval(timer);
+    else if (playing && !document.hidden && !block.matches(':hover')) show(active + 1);
+  }, 6500);
+}
+
 function createSlide(row, slideIndex, carouselId) {
   const slide = document.createElement('li');
   slide.dataset.slideIndex = slideIndex;
@@ -95,7 +150,8 @@ function createSlide(row, slideIndex, carouselId) {
 
   const labeledBy = slide.querySelector('h1, h2, h3, h4, h5, h6');
   if (labeledBy) {
-    slide.setAttribute('aria-labelledby', labeledBy.getAttribute('id'));
+    if (!labeledBy.id) labeledBy.id = `${slide.id}-title`;
+    slide.setAttribute('aria-labelledby', labeledBy.id);
   }
 
   return slide;
@@ -114,6 +170,7 @@ export default async function decorate(block) {
   block.setAttribute('id', `carousel-${carouselId}`);
   const rows = Array.from(block.querySelectorAll(':scope > div'));
   const isSingleSlide = rows.length < 2;
+  const isStorefrontHero = block.classList.contains('storefront-hero');
 
   const placeholders = await fetchPlaceholders();
 
@@ -131,7 +188,7 @@ export default async function decorate(block) {
   block.prepend(slidesWrapper);
 
   let slideIndicators;
-  if (!isSingleSlide) {
+  if (!isSingleSlide && !isStorefrontHero) {
     const slideIndicatorsNav = document.createElement('nav');
     slideIndicatorsNav.setAttribute(
       'aria-label',
@@ -143,7 +200,7 @@ export default async function decorate(block) {
     block.append(slideIndicatorsNav);
   }
 
-  shuffleArray(rows);
+  if (!isStorefrontHero) shuffleArray(rows);
 
   rows.forEach((row, idx) => {
     const slide = createSlide(row, idx, carouselId);
@@ -163,8 +220,13 @@ export default async function decorate(block) {
 
   container.append(slidesWrapper);
   block.prepend(container);
-  if (!isSingleSlide) {
+  if (!isSingleSlide && isStorefrontHero) {
+    block.setAttribute('aria-label', 'Featured equipment');
+    bindStorefrontHero(block, [...slidesWrapper.children]);
+  } else if (!isSingleSlide) {
     bindEvents(block);
     startAutoplay(block);
+  } else if (isStorefrontHero && slidesWrapper.firstElementChild) {
+    updateActiveSlide(slidesWrapper.firstElementChild);
   }
 }

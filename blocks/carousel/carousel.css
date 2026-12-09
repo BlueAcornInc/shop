@@ -170,3 +170,218 @@ main > .section .carousel-wrapper {
         --slide-content-width: auto;
     }
 }
+
+/* Crown's edge-to-edge homepage feature. */
+.carousel.storefront-hero {
+    position: relative;
+    isolation: isolate;
+    background: #111e24;
+}
+
+.carousel.storefront-hero .carousel-slides {
+    display: grid;
+    overflow: hidden;
+    scroll-snap-type: none;
+    height: clamp(530px, min(56.5vw, calc(100svh - 124px)), 960px);
+}
+
+.carousel.storefront-hero .carousel-slide {
+    grid-area: 1 / 1;
+    min-height: 0;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 600ms ease, visibility 600ms;
+}
+
+.carousel.storefront-hero:not([data-active-slide]) .carousel-slide:first-child,
+.carousel.storefront-hero .carousel-slide[aria-hidden='false'] {
+    opacity: 1;
+    visibility: visible;
+    z-index: 1;
+}
+
+.carousel.storefront-hero .carousel-slide-image img {
+    object-position: 62% center;
+}
+
+.carousel.storefront-hero .carousel-slide:nth-child(2) .carousel-slide-image img {
+    filter: sepia(.55) saturate(1.18) brightness(1.08);
+}
+
+.carousel.storefront-hero .carousel-slide::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, rgb(0 0 0 / 22%) 1px, transparent 1.3px) 0 0 / 5px 5px,
+        linear-gradient(90deg, rgb(4 11 17 / 71%) 0%, rgb(4 11 17 / 48%) 48%, rgb(4 11 17 / 12%) 100%);
+}
+
+.carousel.storefront-hero .carousel-slide-content {
+    z-index: 2;
+    box-sizing: border-box;
+    width: min(79%, 1080px);
+    margin: 0 0 0 10.6%;
+    padding: 0;
+    color: white;
+    background: transparent;
+}
+
+.carousel.storefront-hero .carousel-slide-content :is(h1, h2) {
+    max-width: 1150px;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+    font: 800 clamp(53px, 6vw, 104px)/1.05 Arial, sans-serif;
+    letter-spacing: -.05em;
+    text-wrap: balance;
+}
+
+.carousel.storefront-hero .carousel-slide-content p {
+    max-width: 550px;
+    margin: clamp(18px, 2vw, 34px) 0 0;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+    font: 400 clamp(16px, 1.25vw, 22px)/1.45 Arial, sans-serif;
+    letter-spacing: normal;
+}
+
+.carousel.storefront-hero .carousel-slide-content p:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: none;
+    gap: 14px;
+}
+
+.carousel.storefront-hero .carousel-slide-content a:any-link {
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    margin: 0;
+    padding: 11px 20px;
+    border: 1px solid #fff;
+    border-radius: 4px;
+    background: transparent;
+    color: #fff;
+    font: 700 15px/1.2 Arial, sans-serif;
+    text-decoration: none;
+}
+
+.carousel.storefront-hero .carousel-slide-content a + a:any-link {
+    border-color: #ff7900;
+    background: #ff7900;
+    color: #281300;
+}
+
+.carousel.storefront-hero .carousel-slide-content a:hover {
+    text-decoration: underline;
+}
+
+.carousel.storefront-hero .storefront-hero-controls {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    pointer-events: none;
+}
+
+.carousel.storefront-hero .storefront-hero-controls button {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 80%);
+    border-radius: 50%;
+    background: rgb(8 17 24 / 46%);
+    color: #fff;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.carousel.storefront-hero :is(a, button):focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
+}
+
+.carousel.storefront-hero .storefront-hero-controls button:hover {
+    background: rgb(8 17 24 / 82%);
+}
+
+.carousel.storefront-hero :is(.storefront-hero-prev, .storefront-hero-next) {
+    top: 50%;
+    width: clamp(44px, 3.35vw, 60px);
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+}
+
+.carousel.storefront-hero .storefront-hero-prev { inset-inline-start: 3.7%; }
+.carousel.storefront-hero .storefront-hero-next { inset-inline-end: 3.7%; }
+
+.carousel.storefront-hero :is(.storefront-hero-prev, .storefront-hero-next)::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border: solid currentcolor;
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+}
+
+.carousel.storefront-hero .storefront-hero-prev::after {
+    transform: rotate(-135deg);
+}
+
+.carousel.storefront-hero button.storefront-hero-rotation {
+    inset-inline-end: 3.7%;
+    inset-block-end: 24px;
+    min-width: 68px;
+    border-radius: 5px;
+    font: 600 13px/1 Arial, sans-serif;
+}
+
+.carousel.storefront-hero .storefront-hero-count {
+    position: absolute;
+    inset-inline-end: calc(3.7% + 82px);
+    inset-block-end: 37px;
+    color: #fff;
+    font: 600 13px/1 Arial, sans-serif;
+}
+
+@media (max-width: 700px) {
+    .carousel.storefront-hero .carousel-slides {
+        height: clamp(470px, 105vw, 620px);
+    }
+
+    .carousel.storefront-hero .carousel-slide-content {
+        width: auto;
+        margin: 0 24px;
+        padding-bottom: 56px;
+    }
+
+    .carousel.storefront-hero .carousel-slide-content :is(h1, h2) {
+        font-size: clamp(42px, 8vw, 60px);
+    }
+
+    .carousel.storefront-hero :is(.storefront-hero-prev, .storefront-hero-next) {
+        top: auto;
+        inset-block-end: 18px;
+        transform: none;
+    }
+
+    .carousel.storefront-hero .storefront-hero-prev { inset-inline-start: 24px; }
+    .carousel.storefront-hero .storefront-hero-next { inset-inline: 80px auto; }
+    .carousel.storefront-hero button.storefront-hero-rotation { inset: auto 24px 18px auto; }
+    .carousel.storefront-hero .storefront-hero-count { inset: auto 106px 34px auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carousel.storefront-hero .carousel-slide { transition: none; }
+}
