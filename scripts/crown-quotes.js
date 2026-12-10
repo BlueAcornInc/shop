@@ -23,6 +23,15 @@ export function quoteRequestsUrl() {
     : null;
 }
 
+export function quoteOperatorUrl() {
+  const host = window.location.hostname;
+  const workspace = stages.get(host);
+  const local = ['localhost', '127.0.0.1'].includes(host);
+  if (!workspace && !local) return null;
+  const environment = local || workspace.endsWith('-stage') ? 'staging' : 'production';
+  return 'http://127.0.0.1:4186/quote-requests/' + environment;
+}
+
 function requestDemoCode() {
   const dialog = document.createElement('dialog');
   const form = document.createElement('form');

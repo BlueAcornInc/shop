@@ -9,6 +9,7 @@ import {
 import createModal from '../modal/modal.js';
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
+import { quoteOperatorUrl } from '../../scripts/crown-quotes.js';
 
 /**
  * Toggles all storeSelector sections
@@ -178,6 +179,13 @@ export default async function decorate(block) {
       <button type="submit" aria-label="Search"></button>
     `;
     searchLink.closest('p').replaceWith(form);
+  }
+
+  const quoteLink = fragment?.querySelector('a[href="/quote-requests"]');
+  if (quoteLink) {
+    const operatorUrl = quoteOperatorUrl();
+    if (operatorUrl) quoteLink.href = operatorUrl;
+    else quoteLink.closest('li')?.remove();
   }
 
   while (fragment?.firstElementChild) footer.append(fragment.firstElementChild);
