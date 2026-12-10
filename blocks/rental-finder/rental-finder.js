@@ -20,7 +20,9 @@ function text(tag, value, className) {
 }
 
 function spec(product, source, attributes, label) {
-  const attribute = product.attributes?.find(({ name, value }) => attributes.includes(name) && value);
+  const attribute = product.attributes?.find(
+    ({ name, value }) => attributes.includes(name) && value,
+  );
   return attribute?.value || source?.specifications?.find(([key]) => label.test(key))?.[1] || '';
 }
 
@@ -33,7 +35,13 @@ async function rentalItem(product) {
   const application = spec(product, source, ['application'], /^application$/i);
   const environment = spec(product, source, ['environment'], /^environment$/i);
   return {
-    ...product, type, capacity, lift, application, environment, photo: source?.photos?.[0] || product.images?.[0]?.url,
+    ...product,
+    type,
+    capacity,
+    lift,
+    application,
+    environment,
+    photo: source?.photos?.[0] || product.images?.[0]?.url,
   };
 }
 
