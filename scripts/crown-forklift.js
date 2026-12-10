@@ -1,5 +1,6 @@
 import { rootLink } from './commerce.js';
 import { quoteRequestsUrl, submitCrownQuote } from './crown-quotes.js';
+import { readRentalContext } from './rental-context.js';
 
 let sourceIndex;
 
@@ -43,6 +44,11 @@ export function createForkliftInquiry(product, mode) {
   form.append(label);
   const endpoint = quoteRequestsUrl();
   const rental = mode === 'rental';
+  const context = readRentalContext(new URL(window.location.href).searchParams);
+  if (rental && context.postalCode) {
+    zip.value = context.postalCode;
+    inquiry.open = true;
+  }
   if (endpoint) {
     const field = (title, name, type, attributes) => {
       const wrapper = document.createElement('label');
@@ -54,8 +60,8 @@ export function createForkliftInquiry(product, mode) {
     };
     field('Quantity', 'quantity', 'number', { required: true, min: 1, max: 99, value: 1 });
     if (rental) {
-      field('Rental start date', 'startDate', 'date', { required: true });
-      field('Estimated rental end date', 'endDate', 'date', { required: true });
+      field('Rental start date', 'startDate', 'date', { required: true, value: context.startDate });
+      field('Estimated rental end date', 'endDate', 'date', { required: true, value: context.endDate });
       field('Add-ons (optional)', 'addOns', 'text', { maxLength: 120 });
     }
   }
