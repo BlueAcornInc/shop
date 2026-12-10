@@ -4,7 +4,9 @@ import { rootLink } from './commerce.js';
 export async function getRentalInventoryDemo() {
   const response = await fetch(rootLink('/rental-inventory-demo.json'));
   if (!response.ok) return null;
-  return response.json();
+  const { data } = await response.json();
+  if (!Array.isArray(data) || !data.length) return null;
+  return { store: data[0].store, locations: data };
 }
 
 export async function getSourceRentalSkus(store, source, skus, signal) {
