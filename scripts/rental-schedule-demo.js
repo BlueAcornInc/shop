@@ -11,21 +11,29 @@ const fleet = {
     'CROWN-FL-R-PE-4500-R': { unitCount: 2, blocks: [] },
     'CROWN-FL-R-C5-1050-R': {
       unitCount: 1,
-      blocks: [{ unit: 1, startDate: '2027-01-20', endDate: '2027-01-21', reason: 'maintenance' }],
+      blocks: [{
+        unit: 1, startDate: '2027-01-20', endDate: '2027-01-21', reason: 'maintenance',
+      }],
     },
   },
   crown_demo_10108: {
     'CROWN-FL-R-RR-5700-R': {
       unitCount: 2,
       blocks: [
-        { unit: 1, startDate: '2027-01-19', endDate: '2027-01-20', reason: 'booking' },
-        { unit: 2, startDate: '2027-01-21', endDate: '2027-01-22', reason: 'maintenance' },
+        {
+          unit: 1, startDate: '2027-01-19', endDate: '2027-01-20', reason: 'booking',
+        },
+        {
+          unit: 2, startDate: '2027-01-21', endDate: '2027-01-22', reason: 'maintenance',
+        },
       ],
     },
     'CROWN-FL-R-SP-1500-R': { unitCount: 2, blocks: [] },
     'CROWN-FL-R-TSP-1500-R': {
       unitCount: 1,
-      blocks: [{ unit: 1, startDate: '2027-01-14', endDate: '2027-01-16', reason: 'turnaround' }],
+      blocks: [{
+        unit: 1, startDate: '2027-01-14', endDate: '2027-01-16', reason: 'turnaround',
+      }],
     },
   },
 };

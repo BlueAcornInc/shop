@@ -297,10 +297,6 @@
   cursor: pointer;
 }
 
-.rental-finder .rental-demo-shortcuts button:hover {
-  background: #50463e;
-}
-
 .rental-finder .rental-source {
   margin: .5rem 0 0;
   font-size: 1.4rem;
@@ -339,6 +335,14 @@
   color: var(--rental-orange);
   font: inherit;
   cursor: pointer;
+}
+
+.rental-finder .rental-demo-shortcuts button:hover {
+  background: #50463e;
+}
+
+.rental-finder .rental-scheduler-dates button:hover {
+  background: #fff4eb;
 }
 
 .rental-finder .rental-scheduler summary {
