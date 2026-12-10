@@ -14,22 +14,23 @@ if (stages.has(entryUrl.hostname) && entryCode) {
   if (/^[A-Za-z0-9_-]{32}$/.test(entryCode)) sessionStorage.setItem(accessKey, entryCode);
 }
 
+function runtimeActionUrl(host, action) {
+  const workspace = stages.get(host);
+  return workspace
+    ? 'https://adobeioruntime.net/api/v1/web/' + workspace + '/default/' + action + '.http'
+    : null;
+}
+
 export function quoteRequestsUrl() {
   const host = window.location.hostname;
   if (['localhost', '127.0.0.1'].includes(host)) return 'http://127.0.0.1:4186/quote-requests';
-  const workspace = stages.get(host);
-  return workspace
-    ? 'https://adobeioruntime.net/api/v1/web/' + workspace + '/default/crown-demo-quote-submit.http'
-    : null;
+  return runtimeActionUrl(host, 'crown-demo-quote-submit');
 }
 
 export function quoteOperatorUrl() {
   const host = window.location.hostname;
-  const workspace = stages.get(host);
-  const local = ['localhost', '127.0.0.1'].includes(host);
-  if (!workspace && !local) return null;
-  const environment = local || workspace.endsWith('-stage') ? 'staging' : 'production';
-  return 'http://127.0.0.1:4186/quote-requests/' + environment;
+  if (['localhost', '127.0.0.1'].includes(host)) return 'http://127.0.0.1:4186/quote-requests/staging';
+  return runtimeActionUrl(host, 'crown-demo-quote-list');
 }
 
 function requestDemoCode() {
