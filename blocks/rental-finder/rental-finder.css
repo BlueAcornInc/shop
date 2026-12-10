@@ -276,3 +276,32 @@
     grid-row: auto;
   }
 }
+
+.rental-finder .rental-demo-shortcuts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .8rem;
+  margin-top: 1.4rem;
+  color: #e5dfd6;
+  font-size: 1.4rem;
+}
+
+.rental-finder .rental-demo-shortcuts button {
+  padding: .4rem .9rem;
+  border: 1px solid #9f9387;
+  border-radius: .4rem;
+  background: transparent;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rental-finder .rental-demo-shortcuts button:hover {
+  background: #50463e;
+}
+
+.rental-finder .rental-source {
+  margin: .5rem 0 0;
+  font-size: 1.4rem;
+}

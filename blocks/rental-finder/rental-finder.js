@@ -2,6 +2,7 @@ import { search } from '@dropins/storefront-product-discovery/api.js';
 import { getProductLink } from '../../scripts/commerce.js';
 import { forkliftMode, getCrownProductSource } from '../../scripts/crown-forklift.js';
 import { readRentalContext, rentalFields, writeRentalContext } from '../../scripts/rental-context.js';
+import { getRentalInventoryDemo, getSourceRentalSkus } from '../../scripts/rental-inventory.js';
 import '../../scripts/initializers/search.js';
 
 const CATEGORY_ID = '14';
@@ -45,7 +46,7 @@ async function rentalItem(product) {
   };
 }
 
-function productRow(item, context) {
+function productRow(item, context, source) {
   const row = text('li', null, 'rental-result');
   const photo = text('div', null, 'rental-result-photo');
   if (item.photo) {
@@ -61,6 +62,7 @@ function productRow(item, context) {
   const name = item.name.replace(/^Rental\s+/i, '');
   const target = new URL(getProductLink(item.urlKey, item.sku), window.location.origin);
   writeRentalContext(target.searchParams, context);
+  if (source) target.searchParams.set('sourceCode', source.code);
   const heading = text('h3');
   const nameLink = text('a', name);
   nameLink.href = target.href;
@@ -83,7 +85,8 @@ function productRow(item, context) {
   const quote = text('a', 'Request rental quote', 'rental-quote-link');
   quote.href = target.href;
   quote.setAttribute('aria-label', `Request rental quote for ${name}`);
-  action.append(text('p', 'Crown will confirm availability'), quote);
+  const status = source ? 'In demo fleet · Dates confirmed by quote' : 'Crown will confirm availability';
+  action.append(text('p', status), quote);
   row.append(photo, details, action);
   return row;
 }
@@ -111,6 +114,7 @@ export default async function decorate(block) {
         <div>
           <h2 id="rental-results-heading" tabindex="-1">Rental equipment</h2>
           <p class="rental-results-summary" role="status">Loading rental equipment…</p>
+          <p class="rental-source" hidden></p>
         </div>
         <label class="rental-filter">Truck type
           <select aria-label="Filter by truck type" disabled><option value="">All truck types</option></select>
@@ -123,26 +127,78 @@ export default async function decorate(block) {
   const form = ui.querySelector('form');
   const heading = ui.querySelector('h2');
   const summary = ui.querySelector('.rental-results-summary');
+  const sourceLabel = ui.querySelector('.rental-source');
   const results = ui.querySelector('.rental-result-list');
   const filter = ui.querySelector('select');
   const fields = form.elements;
   let context = readRentalContext(new URL(window.location.href).searchParams);
   let items;
+  let demo;
+  let source;
+  let sourceSkus;
+  let request;
   rentalFields.forEach((field) => { fields[field].value = context[field]; });
   fields.endDate.min = context.startDate;
   const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
   const render = () => {
-    if (!items) return;
-    const matches = items.filter((item) => !filter.value || item.type === filter.value);
+    if (!items || (source && !sourceSkus)) return;
+    const available = source ? items.filter(({ sku }) => sourceSkus.has(sku)) : items;
+    const matches = available.filter((item) => !filter.value || item.type === filter.value);
+    const types = [...new Set(available.map(({ type }) => type).filter(Boolean))].sort();
+    const activeType = filter.value;
+    filter.replaceChildren(new Option('All truck types', ''), ...types.map((type) => new Option(type)));
+    filter.value = types.includes(activeType) ? activeType : '';
+    filter.disabled = types.length === 0;
     const count = matches.length
       ? `${matches.length} rental ${matches.length === 1 ? 'option' : 'options'}`
       : 'No rental options in this category';
     const { postalCode, startDate, endDate } = context;
     summary.textContent = postalCode && startDate && endDate
       ? `${count} · ${postalCode} · ${dateLabel.formatRange(new Date(startDate), new Date(endDate))}` : count;
-    results.replaceChildren(...matches.map((item) => productRow(item, context)));
+    results.replaceChildren(...matches.map((item) => productRow(item, context, source)));
   };
+
+  async function updateInventory() {
+    request?.abort();
+    request = new AbortController();
+    const { signal } = request;
+    source = demo?.locations.find(({ postalCode }) => postalCode === context.postalCode);
+    sourceSkus = null;
+    filter.value = '';
+    sourceLabel.hidden = !source;
+    if (!source || !items) {
+      render();
+      return;
+    }
+
+    const mapLink = text('a', 'View demo location');
+    const { latitude, longitude } = source;
+    mapLink.href = `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=13/${latitude}/${longitude}`;
+    mapLink.target = '_blank';
+    mapLink.rel = 'noopener';
+    sourceLabel.replaceChildren(`${source.name} · Adobe Commerce inventory · `, mapLink);
+    summary.textContent = 'Checking inventory at this source…';
+    results.replaceChildren();
+    filter.disabled = true;
+    try {
+      const skus = items.map(({ sku }) => sku);
+      const inStock = await getSourceRentalSkus(demo.store, source.code, skus, signal);
+      if (signal.aborted) return;
+      sourceSkus = inStock;
+      render();
+    } catch {
+      if (signal.aborted) return;
+      summary.textContent = 'Could not check inventory at this source. Try again.';
+    }
+  }
+
+  function applySearch() {
+    const url = new URL(window.location.href);
+    writeRentalContext(url.searchParams, context);
+    window.history.replaceState(window.history.state, '', url);
+    updateInventory();
+  }
 
   fields.startDate.addEventListener('change', () => {
     fields.endDate.min = fields.startDate.value;
@@ -150,15 +206,13 @@ export default async function decorate(block) {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     context = readRentalContext(new FormData(form));
-    const url = new URL(window.location.href);
-    writeRentalContext(url.searchParams, context);
-    window.history.replaceState(window.history.state, '', url);
-    render();
+    applySearch();
     heading.focus({ preventScroll: true });
     heading.scrollIntoView({ block: 'start' });
   });
   filter.addEventListener('change', render);
   hero.append(form);
+  const demoPromise = getRentalInventoryDemo().catch(() => null);
   block.replaceChildren(hero, ui);
 
   try {
@@ -174,10 +228,24 @@ export default async function decorate(block) {
       ],
     });
     items = await Promise.all(result.items.filter((item) => forkliftMode(item.sku) === 'rental').map(rentalItem));
-    const types = [...new Set(items.map(({ type }) => type).filter(Boolean))].sort();
-    types.forEach((type) => filter.add(new Option(type, type)));
-    filter.disabled = types.length === 0;
-    render();
+    demo = await demoPromise;
+    if (demo?.locations.length) {
+      const shortcuts = text('div', null, 'rental-demo-shortcuts');
+      shortcuts.append(text('span', 'Try a demo ZIP'));
+      demo.locations.forEach(({ postalCode, name }) => {
+        const button = text('button', postalCode);
+        button.type = 'button';
+        button.setAttribute('aria-label', `Try ${postalCode}, ${name}`);
+        button.addEventListener('click', () => {
+          fields.postalCode.value = postalCode;
+          context = readRentalContext(new FormData(form));
+          applySearch();
+        });
+        shortcuts.append(button);
+      });
+      hero.append(shortcuts);
+    }
+    await updateInventory();
   } catch {
     summary.textContent = 'Rental equipment is temporarily unavailable. Refresh to try again.';
   }

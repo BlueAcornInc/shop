@@ -44,10 +44,23 @@ export function createForkliftInquiry(product, mode) {
   form.append(label);
   const endpoint = quoteRequestsUrl();
   const rental = mode === 'rental';
-  const context = readRentalContext(new URL(window.location.href).searchParams);
+  const params = new URL(window.location.href).searchParams;
+  const context = readRentalContext(params);
+  const requestedSource = params.get('sourceCode');
+  const sourceCode = rental && ['29407', '10108'].includes(context.postalCode)
+    && requestedSource === `crown_demo_${context.postalCode}` ? requestedSource : null;
   if (rental && context.postalCode) {
     zip.value = context.postalCode;
     inquiry.open = true;
+  }
+  if (sourceCode) {
+    zip.readOnly = true;
+    const source = document.createElement('p');
+    source.textContent = `Demo inventory source · ${context.postalCode}`;
+    const change = document.createElement('a');
+    change.href = rootLink(`/rentals?${params}`);
+    change.textContent = 'Change rental location';
+    form.prepend(source, change);
   }
   if (endpoint) {
     const field = (title, name, type, attributes) => {
@@ -85,6 +98,7 @@ export function createForkliftInquiry(product, mode) {
           startDate: fields.get('startDate'),
           endDate: fields.get('endDate'),
           addOns: String(fields.get('addOns')).split(',').map((value) => value.trim()).filter(Boolean),
+          ...(sourceCode ? { sourceCode } : {}),
         } : {}),
       };
       if (rental && payload.endDate < payload.startDate) {
