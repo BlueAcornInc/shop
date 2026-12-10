@@ -31,7 +31,10 @@ export function quoteOperatorUrl() {
   const host = window.location.hostname;
   if (['localhost', '127.0.0.1'].includes(host)) return 'http://127.0.0.1:4186/quote-requests/staging';
   const workspace = stages.get(host);
-  return workspace ? 'https://' + workspace + '.adobeio-static.net/index.html' : null;
+  if (!workspace) return null;
+  const app = 'https://' + workspace + '.adobeio-static.net/index.html?view=quotes';
+  return 'https://experience.adobe.com/?devMode=true#/custom-apps/?localDevUrl='
+    + encodeURIComponent(app);
 }
 
 function requestDemoCode() {
