@@ -30,7 +30,8 @@ export function quoteRequestsUrl() {
 export function quoteOperatorUrl() {
   const host = window.location.hostname;
   if (['localhost', '127.0.0.1'].includes(host)) return 'http://127.0.0.1:4186/quote-requests/staging';
-  return runtimeActionUrl(host, 'crown-demo-quote-list');
+  const workspace = stages.get(host);
+  return workspace ? 'https://' + workspace + '.adobeio-static.net/index.html' : null;
 }
 
 function requestDemoCode() {
