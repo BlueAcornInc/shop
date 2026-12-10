@@ -5,6 +5,8 @@ const stages = new Map([
   ['crown.blueacornici.shop', '35582-dougsdemoapp'],
 ]);
 
+const stageOperatorUrl = 'https://na1-sandbox.admin.commerce.adobe.com/Pg5bGS2xdufdhZFpEgByPE/admin/adminuisdk/menu/page/extensionId/35582-dougsdemoapp-stage/';
+
 const accessKey = 'crown-quote-demo-code';
 const entryUrl = new URL(window.location.href);
 const entryCode = new URLSearchParams(entryUrl.hash.slice(1)).get('crown-demo-access');
@@ -32,6 +34,7 @@ export function quoteOperatorUrl() {
   if (['localhost', '127.0.0.1'].includes(host)) return 'http://127.0.0.1:4186/quote-requests/staging';
   const workspace = stages.get(host);
   if (!workspace) return null;
+  if (workspace === '35582-dougsdemoapp-stage') return stageOperatorUrl;
   const app = 'https://' + workspace + '.adobeio-static.net/index.html?view=quotes';
   return 'https://experience.adobe.com/?devMode=true#/custom-apps/?localDevUrl='
     + encodeURIComponent(app);
