@@ -305,3 +305,65 @@
   margin: .5rem 0 0;
   font-size: 1.4rem;
 }
+
+.rental-finder .rental-scheduler {
+  margin-bottom: 1.5rem;
+  padding: 1.4rem 1.6rem;
+  border: 1px solid var(--rental-line);
+  border-radius: .85rem;
+  background: var(--rental-surface);
+  font-size: 1.45rem;
+}
+
+.rental-finder .rental-scheduler h3,
+.rental-finder .rental-scheduler p {
+  margin: 0 0 .65rem;
+}
+
+.rental-finder .rental-scheduler h3 {
+  font-size: 1.65rem;
+}
+
+.rental-finder .rental-scheduler-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-bottom: .65rem;
+}
+
+.rental-finder .rental-scheduler-dates button {
+  padding: .5rem .85rem;
+  border: 1px solid var(--rental-orange);
+  border-radius: .45rem;
+  background: white;
+  color: var(--rental-orange);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rental-finder .rental-scheduler summary {
+  width: fit-content;
+  color: var(--rental-orange);
+  cursor: pointer;
+}
+
+.rental-finder .rental-scheduler pre {
+  max-height: 24rem;
+  overflow: auto;
+  margin: .8rem 0 0;
+  padding: .9rem;
+  background: white;
+  font-size: 1.3rem;
+}
+
+.rental-finder .rental-result-action .rental-schedule-status {
+  font-weight: 700;
+}
+
+.rental-finder .rental-schedule-status.available {
+  color: #23603e;
+}
+
+.rental-finder .rental-schedule-status.unavailable {
+  color: #903519;
+}

@@ -3,6 +3,7 @@ import { getProductLink } from '../../scripts/commerce.js';
 import { forkliftMode, getCrownProductSource } from '../../scripts/crown-forklift.js';
 import { readRentalContext, rentalFields, writeRentalContext } from '../../scripts/rental-context.js';
 import { getRentalInventoryDemo, getSourceRentalSkus } from '../../scripts/rental-inventory.js';
+import { demoWindows, mockRentalAvailability } from '../../scripts/rental-schedule-demo.js';
 import '../../scripts/initializers/search.js';
 
 const CATEGORY_ID = '14';
@@ -46,7 +47,7 @@ async function rentalItem(product) {
   };
 }
 
-function productRow(item, context, source) {
+function productRow(item, context, source, scheduling) {
   const row = text('li', null, 'rental-result');
   const photo = text('div', null, 'rental-result-photo');
   if (item.photo) {
@@ -82,11 +83,22 @@ function productRow(item, context, source) {
   });
   if (specs.childElementCount) details.append(specs);
   const action = text('div', null, 'rental-result-action');
-  const quote = text('a', 'Request rental quote', 'rental-quote-link');
+  if (source) action.append(text('p', 'In demo fleet · Adobe Commerce'));
+  const label = {
+    available: 'Available for these dates',
+    unavailable: 'Unavailable for these dates',
+    unknown: 'No schedule for this model',
+  }[scheduling];
+  if (label) {
+    action.append(text('p', `${label} · simulated`, `rental-schedule-status ${scheduling}`));
+  } else if (!source) {
+    action.append(text('p', 'Crown will confirm availability'));
+  }
+  const quoteLabel = scheduling === 'unavailable' ? 'Ask about alternatives' : 'Request rental quote';
+  const quote = text('a', quoteLabel, 'rental-quote-link');
   quote.href = target.href;
-  quote.setAttribute('aria-label', `Request rental quote for ${name}`);
-  const status = source ? 'In demo fleet · Dates confirmed by quote' : 'Crown will confirm availability';
-  action.append(text('p', status), quote);
+  quote.setAttribute('aria-label', `${quoteLabel} for ${name}`);
+  action.append(quote);
   row.append(photo, details, action);
   return row;
 }
@@ -120,6 +132,17 @@ export default async function decorate(block) {
           <select aria-label="Filter by truck type" disabled><option value="">All truck types</option></select>
         </label>
       </div>
+      <aside class="rental-scheduler" aria-label="Fleet scheduling demo" hidden>
+        <h3>Fleet scheduling demo</h3>
+        <p>Adobe Commerce supplies stock by location. A mock booking API response shows date
+          availability. Crown would need to connect its fleet scheduling system to confirm dates.</p>
+        <div class="rental-scheduler-dates" aria-label="Sample rental dates"></div>
+        <p class="rental-scheduler-status" role="status"></p>
+        <details>
+          <summary>View mock API response</summary>
+          <pre tabindex="0"><code></code></pre>
+        </details>
+      </aside>
       <ul class="rental-result-list" role="list"></ul>
       <p class="rental-help">Need help choosing? <a href="tel:+18777685438">Call Crown’s rental team</a></p>
     </section>
@@ -130,6 +153,9 @@ export default async function decorate(block) {
   const sourceLabel = ui.querySelector('.rental-source');
   const results = ui.querySelector('.rental-result-list');
   const filter = ui.querySelector('select');
+  const scheduler = ui.querySelector('.rental-scheduler');
+  const schedulerStatus = scheduler.querySelector('.rental-scheduler-status');
+  const schedulerPayload = scheduler.querySelector('code');
   const fields = form.elements;
   let context = readRentalContext(new URL(window.location.href).searchParams);
   let items;
@@ -156,17 +182,38 @@ export default async function decorate(block) {
     const { postalCode, startDate, endDate } = context;
     summary.textContent = postalCode && startDate && endDate
       ? `${count} · ${postalCode} · ${dateLabel.formatRange(new Date(startDate), new Date(endDate))}` : count;
-    results.replaceChildren(...matches.map((item) => productRow(item, context, source)));
+    const schedule = source
+      ? mockRentalAvailability(source.code, context, available.map(({ sku }) => sku))
+      : null;
+    scheduler.hidden = !schedule;
+    if (schedule) {
+      schedulerStatus.textContent = {
+        dates_required: 'Choose sample dates or enter your own January 2027 dates.',
+        outside_fixture_coverage: 'The sample calendar covers January 2027. Crown can confirm other dates by quote.',
+        evaluated: '',
+      }[schedule.status];
+      schedulerPayload.textContent = JSON.stringify(schedule, null, 2);
+    }
+    const statuses = new Map(schedule?.results.map(({ sku, status }) => [sku, status]));
+    results.replaceChildren(...matches.map((item) => (
+      productRow(item, context, source, statuses.get(item.sku))
+    )));
   };
 
   async function updateInventory() {
+    const nextSource = demo?.locations.find(({ postalCode }) => postalCode === context.postalCode);
+    if (source && nextSource === source && sourceSkus) {
+      render();
+      return;
+    }
     request?.abort();
     request = new AbortController();
     const { signal } = request;
-    source = demo?.locations.find(({ postalCode }) => postalCode === context.postalCode);
+    source = nextSource;
     sourceSkus = null;
     filter.value = '';
     sourceLabel.hidden = !source;
+    scheduler.hidden = true;
     if (!source || !items) {
       render();
       return;
@@ -211,6 +258,18 @@ export default async function decorate(block) {
     heading.scrollIntoView({ block: 'start' });
   });
   filter.addEventListener('change', render);
+  demoWindows.forEach(({ label, startDate, endDate }) => {
+    const button = text('button', label);
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      fields.startDate.value = startDate;
+      fields.endDate.min = startDate;
+      fields.endDate.value = endDate;
+      context = readRentalContext(new FormData(form));
+      applySearch();
+    });
+    scheduler.querySelector('.rental-scheduler-dates').append(button);
+  });
   hero.append(form);
   const demoPromise = getRentalInventoryDemo().catch(() => null);
   block.replaceChildren(hero, ui);
