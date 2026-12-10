@@ -1,3 +1,5 @@
+import { quoteRequestsUrl, submitCrownQuote } from '../../scripts/crown-quotes.js';
+
 const product = {
   sku: 'WP-3200',
   name: 'WP 3200 Electric Pallet Jack',
@@ -62,6 +64,7 @@ export default function decorate(block) {
   const store = localBuilds(localStorage);
   let state = store.load();
   let editing = null;
+  let submitting = false;
   block.innerHTML = `
     <nav class="truck-nav" aria-label="Build workspace">
       <button type="button" data-view="configure" aria-current="page">Configure</button>
@@ -187,7 +190,7 @@ export default function decorate(block) {
     find('[data-editor-action]').textContent = line ? 'Update build' : 'Add to build';
     find('[data-cancel-edit]').hidden = !line;
     find('[data-open-save]').disabled = Boolean(line) || !state.active.length;
-    find('[data-submit]').disabled = Boolean(line) || !state.active.length;
+    find('[data-submit]').disabled = submitting || Boolean(line) || !state.active.length;
     if (line) saveForm.hidden = true;
   }
 
@@ -245,7 +248,7 @@ export default function decorate(block) {
     find('[data-summary-count]').textContent = state.active.length
       ? `${displayCount(qty(state.active))} · To be quoted` : 'Add a configured truck to start.';
     find('[data-open-save]').disabled = Boolean(editing) || !state.active.length;
-    find('[data-submit]').disabled = Boolean(editing) || !state.active.length;
+    find('[data-submit]').disabled = submitting || Boolean(editing) || !state.active.length;
     if (!state.active.length) saveForm.hidden = true;
     state.active.forEach((line, index) => {
       const row = element('article', '', 'truck-entry');
@@ -350,17 +353,41 @@ export default function decorate(block) {
       show('saved');
     }
   });
-  find('[data-submit]').addEventListener('click', () => {
-    if (!state.active.length) return;
-    const id = `DEMO-${String(state.submitted.length + 1).padStart(4, '0')}`;
+  find('[data-submit]').addEventListener('click', async () => {
+    if (submitting || !state.active.length) return;
+    let id = `DEMO-${String(state.submitted.length + 1).padStart(4, '0')}`;
+    const lines = state.active;
+    let createdAt = new Date().toISOString();
+    if (quoteRequestsUrl()) {
+      submitting = true;
+      find('[data-submit]').disabled = true;
+      try {
+        const receipt = await submitCrownQuote({
+          type: 'configured-quote',
+          lines: lines.map(({ quantity, selections, interests }) => ({
+            sku: product.sku, quantity, selections, interests,
+          })),
+        });
+        id = receipt.reference;
+        createdAt = receipt.receivedAt;
+      } catch {
+        find('.truck-status').textContent = 'The quote service could not record this request. Try again.';
+        return;
+      } finally {
+        submitting = false;
+        find('[data-submit]').disabled = Boolean(editing) || !state.active.length;
+      }
+    }
     const group = {
       id,
       name: 'WP 3200 quote request',
       market: 'US',
-      createdAt: new Date().toISOString(),
-      lines: structuredClone(state.active),
+      createdAt,
+      lines: structuredClone(lines),
     };
-    if (commit({ ...state, active: [], submitted: [group, ...state.submitted] }, `Demo quote ${id} acknowledged locally.`)) {
+    const active = state.active.filter((line) => !lines.includes(line));
+    const message = quoteRequestsUrl() ? `Demo quote ${id} recorded.` : `Demo quote ${id} acknowledged locally.`;
+    if (commit({ ...state, active, submitted: [group, ...state.submitted] }, message)) {
       configure();
       saveForm.reset();
       show('submitted');

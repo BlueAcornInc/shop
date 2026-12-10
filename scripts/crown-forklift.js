@@ -1,4 +1,5 @@
 import { rootLink } from './commerce.js';
+import { quoteRequestsUrl, submitCrownQuote } from './crown-quotes.js';
 
 let sourceIndex;
 
@@ -39,14 +40,62 @@ export function createForkliftInquiry(product, mode) {
   zip.pattern = '[0-9]{5}';
   zip.required = true;
   label.append(zip);
+  form.append(label);
+  const endpoint = quoteRequestsUrl();
+  const rental = mode === 'rental';
+  if (endpoint) {
+    const field = (title, name, type, attributes) => {
+      const wrapper = document.createElement('label');
+      wrapper.textContent = title;
+      const input = document.createElement('input');
+      Object.assign(input, { name, type, ...attributes });
+      wrapper.append(input);
+      form.append(wrapper);
+    };
+    field('Quantity', 'quantity', 'number', { required: true, min: 1, max: 99, value: 1 });
+    if (rental) {
+      field('Rental start date', 'startDate', 'date', { required: true });
+      field('Estimated rental end date', 'endDate', 'date', { required: true });
+      field('Add-ons (optional)', 'addOns', 'text', { maxLength: 120 });
+    }
+  }
   const save = document.createElement('button');
-  save.textContent = 'Save demo request';
+  save.textContent = endpoint ? 'Record demo quote' : 'Save demo request';
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   const note = document.createElement('p');
-  note.textContent = 'Demo requests stay in this browser.';
-  form.addEventListener('submit', (event) => {
+  note.textContent = endpoint ? 'Demo only. No dealer is contacted.' : 'Demo requests stay in this browser.';
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (endpoint) {
+      if (save.disabled) return;
+      const fields = new FormData(form);
+      const payload = {
+        type: rental ? 'rental-quote' : 'equipment-quote',
+        sku: product.sku,
+        postalCode: zip.value,
+        quantity: Number(fields.get('quantity')),
+        ...(rental ? {
+          startDate: fields.get('startDate'),
+          endDate: fields.get('endDate'),
+          addOns: String(fields.get('addOns')).split(',').map((value) => value.trim()).filter(Boolean),
+        } : {}),
+      };
+      if (rental && payload.endDate < payload.startDate) {
+        status.textContent = 'The estimated end date must be on or after the start date.';
+        return;
+      }
+      save.disabled = true;
+      try {
+        const { reference } = await submitCrownQuote(payload);
+        status.textContent = 'Demo request recorded. Reference ' + reference;
+      } catch {
+        status.textContent = 'The quote service could not record this request. Try again.';
+      } finally {
+        save.disabled = false;
+      }
+      return;
+    }
     try {
       localStorage.setItem(`crown-forklift-request:${product.sku}`, JSON.stringify({
         sku: product.sku, mode, postalCode: zip.value,
@@ -56,7 +105,7 @@ export function createForkliftInquiry(product, mode) {
       status.textContent = 'This browser could not save the demo request.';
     }
   });
-  form.append(label, save, note, status);
+  form.append(save, note, status);
   inquiry.append(summary, form);
   return inquiry;
 }

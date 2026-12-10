@@ -1,0 +1,78 @@
+const pending = new Map();
+const stages = new Map([
+  ['crown--scg-crown--blueacorninc.aem.page', '35582-dougsdemoapp-stage'],
+  ['crown--scg-crown--blueacorninc.aem.live', '35582-dougsdemoapp'],
+  ['crown.blueacornici.shop', '35582-dougsdemoapp'],
+]);
+
+export function quoteRequestsUrl() {
+  const host = window.location.hostname;
+  if (['localhost', '127.0.0.1'].includes(host)) return 'http://127.0.0.1:4186/quote-requests';
+  const workspace = stages.get(host);
+  return workspace
+    ? 'https://adobeioruntime.net/api/v1/web/' + workspace + '/default/crown-demo-quote-submit.http'
+    : null;
+}
+
+function requestDemoCode() {
+  const dialog = document.createElement('dialog');
+  const form = document.createElement('form');
+  form.method = 'dialog';
+  const label = document.createElement('label');
+  label.textContent = 'Demo access code ';
+  const code = document.createElement('input');
+  code.type = 'password';
+  code.required = true;
+  code.autocomplete = 'off';
+  label.append(code);
+  const submit = document.createElement('button');
+  submit.textContent = 'Continue';
+  submit.value = 'continue';
+  const cancel = document.createElement('button');
+  cancel.textContent = 'Cancel';
+  cancel.value = 'cancel';
+  cancel.formNoValidate = true;
+  form.append(label, submit, cancel);
+  dialog.append(form);
+  document.body.append(dialog);
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => {
+      const result = dialog.returnValue === 'continue' ? code.value.trim() : '';
+      dialog.remove();
+      resolve(result);
+    }, { once: true });
+    dialog.showModal();
+  });
+}
+
+export async function submitCrownQuote(payload) {
+  const endpoint = quoteRequestsUrl();
+  if (!endpoint) throw Error('Quote service unavailable');
+  const key = JSON.stringify(payload);
+  const submissionId = pending.get(key) || crypto.randomUUID();
+  pending.set(key, submissionId);
+  const headers = { 'Content-Type': 'application/json' };
+  const hosted = stages.has(window.location.hostname);
+  const accessKey = 'crown-quote-demo-code';
+  if (hosted) {
+    const code = sessionStorage.getItem(accessKey) || await requestDemoCode();
+    if (!code) throw Error('Demo access code required');
+    headers['X-Crown-Demo-Code'] = code;
+  }
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ ...payload, submissionId }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (hosted && response.status === 401) {
+    sessionStorage.removeItem(accessKey);
+    throw Error('Demo access code rejected');
+  }
+  if (!response.ok) throw Error('Quote request failed');
+  const { reference, receivedAt } = await response.json();
+  if (!reference || !receivedAt) throw Error('Quote response incomplete');
+  if (hosted) sessionStorage.setItem(accessKey, headers['X-Crown-Demo-Code']);
+  pending.delete(key);
+  return { reference, receivedAt };
+}
