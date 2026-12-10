@@ -24,12 +24,24 @@ function plainText(input) {
 
 function createCard(item) {
   const card = element('article', null, { class: 'pim-catalog-card' });
+  const media = element('div', null, { class: 'pim-catalog-media' });
+  const placeholder = element('span', 'Product photo unavailable', { class: 'pim-catalog-placeholder' });
   const image = externalUrl(item.image, ['crown.scene7.com', 'shop.crown.com', 'www.crown.com']);
+  media.append(placeholder);
   if (image) {
-    const img = element('img', null, { src: image, alt: '', loading: 'lazy', decoding: 'async' });
+    const img = element('img', null, { alt: '', loading: 'lazy', decoding: 'async' });
+    img.addEventListener('load', () => {
+      media.classList.add('pim-catalog-has-image');
+      placeholder.hidden = true;
+      if (item.image_kind === 'family') {
+        media.append(element('span', 'Crown family photo', { class: 'pim-catalog-image-caption' }));
+      }
+    }, { once: true });
     img.addEventListener('error', () => img.remove(), { once: true });
-    card.append(img);
+    media.append(img);
+    img.src = image;
   }
+  card.append(media);
   const summary = element('div', null, { class: 'pim-catalog-summary' });
   summary.append(
     element('p', item.sku, { class: 'pim-catalog-sku' }),
