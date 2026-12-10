@@ -5,6 +5,15 @@ const stages = new Map([
   ['crown.blueacornici.shop', '35582-dougsdemoapp'],
 ]);
 
+const accessKey = 'crown-quote-demo-code';
+const entryUrl = new URL(window.location.href);
+const entryCode = new URLSearchParams(entryUrl.hash.slice(1)).get('crown-demo-access');
+if (stages.has(entryUrl.hostname) && entryCode) {
+  entryUrl.hash = '';
+  history.replaceState(history.state, '', entryUrl);
+  if (/^[A-Za-z0-9_-]{32}$/.test(entryCode)) sessionStorage.setItem(accessKey, entryCode);
+}
+
 export function quoteRequestsUrl() {
   const host = window.location.hostname;
   if (['localhost', '127.0.0.1'].includes(host)) return 'http://127.0.0.1:4186/quote-requests';
@@ -53,7 +62,6 @@ export async function submitCrownQuote(payload) {
   pending.set(key, submissionId);
   const headers = { 'Content-Type': 'application/json' };
   const hosted = stages.has(window.location.hostname);
-  const accessKey = 'crown-quote-demo-code';
   if (hosted) {
     const code = sessionStorage.getItem(accessKey) || await requestDemoCode();
     if (!code) throw Error('Demo access code required');
