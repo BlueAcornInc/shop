@@ -56,6 +56,7 @@ export function quoteRequestsUrl() {
 
 export function quoteOperatorUrl() {
   const host = window.location.hostname;
+  if (customerRequestsAvailable()) return stageOperatorUrl;
   if (['localhost', '127.0.0.1'].includes(host)) return 'http://127.0.0.1:4186/quote-requests/staging';
   const workspace = stages.get(host);
   if (!workspace) return null;
