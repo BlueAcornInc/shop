@@ -29,7 +29,7 @@ const stages = new Map([
   ['crown.blueacornici.shop', '35582-dougsdemoapp'],
 ]);
 
-const stageOperatorUrl = 'https://na1-sandbox.admin.commerce.adobe.com/Pg5bGS2xdufdhZFpEgByPE/admin/adminuisdk/menu/page/extensionId/35582-dougsdemoapp-stage/';
+const stageOperatorUrl = 'https://experience.adobe.com/#/@icidigitalamerptrsd/in:Pg5bGS2xdufdhZFpEgByPE/commerce/cloud-service/admin/adminuisdk/menu/page/extensionId/35582-dougsdemoapp-stage/';
 
 const accessKey = 'crown-quote-demo-code';
 const entryUrl = new URL(window.location.href);
