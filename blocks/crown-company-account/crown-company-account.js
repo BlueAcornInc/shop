@@ -1,6 +1,6 @@
 import { CompanyProfile } from '@dropins/storefront-company-management/containers/CompanyProfile.js';
 import { companyEnabled, getCompany } from '@dropins/storefront-company-management/api.js';
-import { render } from '@dropins/storefront-company-management/render.js';
+import { render as companyRenderer } from '@dropins/storefront-company-management/render.js';
 import { checkIsAuthenticated } from '../../scripts/commerce.js';
 
 export default async function decorate(block) {
@@ -12,7 +12,7 @@ export default async function decorate(block) {
   try {
     await import('../../scripts/initializers/company.js');
     if (await companyEnabled() && await getCompany()) {
-      await render(CompanyProfile, {})(block);
+      await companyRenderer.render(CompanyProfile, {})(block);
       return;
     }
   } catch (error) {
