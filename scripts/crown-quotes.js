@@ -1,4 +1,28 @@
 const pending = new Map();
+const customerPreviewHost = 'crown-b2b-demo--scg-crown--blueacorninc.aem.page';
+const customerAction = 'https://adobeioruntime.net/api/v1/web/35582-dougsdemoapp-stage/default/crown-demo-customer-requests.http';
+
+function commerceSession() {
+  const cookie = document.cookie.split(/;\s*/).find((part) => part.startsWith('auth_dropin_user_token='));
+  return cookie?.slice('auth_dropin_user_token='.length);
+}
+
+export function customerRequestsAvailable() {
+  return window.location.hostname === customerPreviewHost;
+}
+
+export async function fetchCustomerRequests(signal) {
+  const token = commerceSession();
+  if (!customerRequestsAvailable() || !token) throw Error('Commerce sign-in required');
+  const response = await fetch(customerAction, {
+    headers: { Authorization: 'Bearer ' + token },
+    signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+  });
+  if (!response.ok) throw Error('Request history unavailable');
+  const { records } = await response.json();
+  return records;
+}
+
 const stages = new Map([
   ['crown--scg-crown--blueacorninc.aem.page', '35582-dougsdemoapp-stage'],
   ['crown--scg-crown--blueacorninc.aem.live', '35582-dougsdemoapp'],
@@ -25,6 +49,7 @@ function runtimeActionUrl(host, action) {
 
 export function quoteRequestsUrl() {
   const host = window.location.hostname;
+  if (customerRequestsAvailable()) return customerAction;
   if (['localhost', '127.0.0.1'].includes(host)) return 'http://127.0.0.1:4186/quote-requests';
   return runtimeActionUrl(host, 'crown-demo-quote-submit');
 }
@@ -74,11 +99,14 @@ function requestDemoCode() {
 export async function submitCrownQuote(payload) {
   const endpoint = quoteRequestsUrl();
   if (!endpoint) throw Error('Quote service unavailable');
+  const token = endpoint === customerAction ? commerceSession() : null;
+  if (endpoint === customerAction && !token) throw Error('Commerce sign-in required');
   const key = JSON.stringify(payload);
   const submissionId = pending.get(key) || crypto.randomUUID();
   pending.set(key, submissionId);
   const headers = { 'Content-Type': 'application/json' };
   const hosted = stages.has(window.location.hostname);
+  if (token) headers.Authorization = 'Bearer ' + token;
   if (hosted) {
     const code = sessionStorage.getItem(accessKey) || await requestDemoCode();
     if (!code) throw Error('Demo access code required');

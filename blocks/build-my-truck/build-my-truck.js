@@ -370,8 +370,10 @@ export default function decorate(block) {
         });
         id = receipt.reference;
         createdAt = receipt.receivedAt;
-      } catch {
-        find('.truck-status').textContent = 'The quote service could not record this request. Try again.';
+      } catch (error) {
+        find('.truck-status').textContent = error.message === 'Commerce sign-in required'
+          ? 'Sign in to My Account before submitting a request.'
+          : 'The quote service could not record this request. Try again.';
         return;
       } finally {
         submitting = false;

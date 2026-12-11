@@ -109,8 +109,10 @@ export function createForkliftInquiry(product, mode) {
       try {
         const { reference } = await submitCrownQuote(payload);
         status.textContent = 'Demo request recorded. Reference ' + reference;
-      } catch {
-        status.textContent = 'The quote service could not record this request. Try again.';
+      } catch (error) {
+        status.textContent = error.message === 'Commerce sign-in required'
+          ? 'Sign in to My Account before submitting a request.'
+          : 'The quote service could not record this request. Try again.';
       } finally {
         save.disabled = false;
       }
