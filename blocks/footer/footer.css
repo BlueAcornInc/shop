@@ -233,6 +233,7 @@ footer.footer-wrapper .crown-footer-brand img {
   display: block;
   width: 170px;
   height: auto;
+  filter: grayscale(1) brightness(0.78);
 }
 
 footer.footer-wrapper .crown-footer-brand p {
