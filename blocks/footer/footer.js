@@ -181,6 +181,22 @@ export default async function decorate(block) {
     searchLink.closest('p').replaceWith(form);
   }
 
+  const logoLink = fragment?.querySelector('.crown-footer-tools p > a[href="/images/blueacorn.png"]');
+  const logoParagraph = logoLink?.closest('p');
+  const environmentLabel = logoParagraph?.nextElementSibling;
+  if (environmentLabel?.matches('p')) {
+    const brand = document.createElement('div');
+    brand.className = 'crown-footer-brand';
+    const logo = document.createElement('img');
+    logo.src = logoLink.href;
+    logo.alt = logoLink.textContent.trim();
+    logo.width = 170;
+    logo.height = 43;
+    logo.loading = 'lazy';
+    logoParagraph.replaceWith(brand);
+    brand.append(logo, environmentLabel);
+  }
+
   const quoteLink = fragment?.querySelector('a[href="/quote-requests"]');
   if (quoteLink) {
     const operatorUrl = quoteOperatorUrl();
