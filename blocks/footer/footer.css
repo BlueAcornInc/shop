@@ -192,11 +192,14 @@ footer .crown-footer-legal {
   color: #241f1a;
 }
 
+@media (max-width: 1130px) {
+  footer .footer > div:has(.crown-footer-help) { padding-inline: clamp(16px, 4vw, 32px); }
+}
+
 @media (max-width: 899px) {
   footer .footer > div:has(.crown-footer-help) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: 28px;
-    padding-inline: clamp(24px, 6vw, 48px);
   }
 
   footer .crown-footer-help { grid-column: 1 / -1; }

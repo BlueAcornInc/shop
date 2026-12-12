@@ -19,5 +19,6 @@ Edge Delivery Services. Read a block first. Omissions are in the repo or known.
 - Merging `main` ships code; content publishes separately.
 - A PR without a `{branch}--{repo}--{owner}.aem.page/{path}` link is rejected.
 - All committed files are served. Use `.hlxignore`.
+- For storefront layout changes, check Duo split view around 390 CSS px and full-width view around 820 CSS px, preferably in Safari or WebKit. Check the affected page for horizontal overflow, clipped text, and reachable controls. Include 320 CSS px for narrow navigation and desktop for shared layouts.
 - Skills: `/plugin marketplace add adobe/skills`, then `aem-edge-delivery-services` (24 skills, incl. `docs-search`).
 - If you're unsure which doc source to consult for a specific issue or error, re-check the routing table in the [wayfinder](https://raw.githubusercontent.com/adobe-commerce/wayfinder/main/skills/AGENTS.md).

@@ -1283,6 +1283,19 @@ header nav.crown-nav .crown-mobile-actions { display: none; }
     height: calc(44px + var(--nav-height));
   }
 
+  header.header-wrapper nav.crown-nav .nav-hamburger button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background-image: none;
+    color: inherit;
+    filter: none;
+  }
+
+  header.header-wrapper nav.crown-nav .nav-hamburger-icon { display: block; }
+
   header.header-wrapper .nav-wrapper:has(.crown-nav[aria-expanded='true']) {
     position: absolute;
     inset: 0 auto auto 0;
@@ -1294,10 +1307,13 @@ header nav.crown-nav .crown-mobile-actions { display: none; }
   }
 
   header.header-wrapper nav.crown-nav {
+    display: grid;
     grid-template: 'utility utility utility' 44px 'hamburger brand tools' var(--nav-height)
-      'sections sections sections' auto / auto 1fr auto;
+      'sections sections sections' auto / auto minmax(0, 1fr) auto;
     height: auto;
   }
+
+  header.header-wrapper nav.crown-nav .nav-brand { grid-area: brand; }
 
   header.header-wrapper nav.crown-nav[aria-expanded='true'] {
     grid-template-rows: 44px var(--nav-height) minmax(0, 1fr);
@@ -1328,10 +1344,16 @@ header nav.crown-nav .crown-mobile-actions { display: none; }
     gap: 10px;
     margin: 12px 0 24px;
   }
+  header nav.crown-nav .crown-nav-utility { gap: 6px; }
+
   header nav.crown-nav .crown-nav-utility ul:not(.authenticated-user-menu) { gap: 10px; }
 }
 
 @media (max-width: 520px) {
   header nav.crown-nav .crown-nav-utility li:nth-child(3),
   header nav.crown-nav .crown-nav-utility li:nth-child(5) { display: none; }
+}
+
+@media (max-width: 430px) {
+  header nav.crown-nav .crown-nav-utility li:has(> a[href*='/contact-us.html']) { display: none; }
 }

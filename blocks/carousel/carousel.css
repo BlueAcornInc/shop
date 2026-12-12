@@ -173,6 +173,8 @@ main > .section .carousel-wrapper {
 
 /* Crown's edge-to-edge homepage feature. */
 .carousel.storefront-hero {
+    --storefront-hero-gutter: clamp(84px, 7.5vw, 128px);
+
     position: relative;
     isolation: isolate;
     background: #111e24;
@@ -223,8 +225,8 @@ main > .section .carousel-wrapper {
 .carousel.storefront-hero .carousel-slide-content {
     z-index: 2;
     box-sizing: border-box;
-    width: min(79%, 1080px);
-    margin: 0 0 0 10.6%;
+    width: min(calc(100% - 2 * var(--storefront-hero-gutter)), 1080px);
+    margin: 0 var(--storefront-hero-gutter);
     padding: 0;
     color: white;
     background: transparent;
@@ -355,19 +357,33 @@ main > .section .carousel-wrapper {
     font: 600 13px/1 Arial, sans-serif;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1130px) {
+    .carousel.storefront-hero {
+        --storefront-hero-gutter: clamp(16px, 4vw, 32px);
+    }
+
     .carousel.storefront-hero .carousel-slides {
-        height: clamp(470px, 105vw, 620px);
+        height: auto;
+        min-height: clamp(470px, 78vw, 540px);
+    }
+
+    .carousel.storefront-hero .carousel-slide {
+        box-sizing: border-box;
+        height: auto;
+        padding-block: 24px 78px;
     }
 
     .carousel.storefront-hero .carousel-slide-content {
+        align-self: stretch;
         width: auto;
-        margin: 0 24px;
-        padding-bottom: 56px;
     }
 
     .carousel.storefront-hero .carousel-slide-content :is(h1, h2) {
-        font-size: clamp(42px, 8vw, 60px);
+        font-size: clamp(38px, 8vw, 60px);
+    }
+
+    .carousel.storefront-hero .carousel-slide-content a:any-link {
+        padding-inline: clamp(12px, 3.5vw, 20px);
     }
 
     .carousel.storefront-hero :is(.storefront-hero-prev, .storefront-hero-next) {
@@ -376,10 +392,10 @@ main > .section .carousel-wrapper {
         transform: none;
     }
 
-    .carousel.storefront-hero .storefront-hero-prev { inset-inline-start: 24px; }
-    .carousel.storefront-hero .storefront-hero-next { inset-inline: 80px auto; }
-    .carousel.storefront-hero button.storefront-hero-rotation { inset: auto 24px 18px auto; }
-    .carousel.storefront-hero .storefront-hero-count { inset: auto 106px 34px auto; }
+    .carousel.storefront-hero .storefront-hero-prev { inset-inline-start: var(--storefront-hero-gutter); }
+    .carousel.storefront-hero .storefront-hero-next { inset-inline: calc(var(--storefront-hero-gutter) + 56px) auto; }
+    .carousel.storefront-hero button.storefront-hero-rotation { inset: auto var(--storefront-hero-gutter) 18px auto; }
+    .carousel.storefront-hero .storefront-hero-count { inset: auto calc(var(--storefront-hero-gutter) + 82px) 34px auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
