@@ -188,7 +188,7 @@ footer .crown-footer-legal {
   margin-top: clamp(34px, 4vw, 66px);
   padding-top: clamp(22px, 3vw, 44px);
   border-top: 1px dashed #a78c6d;
-  font-size: 12px;
+  font-size: 11px;
   color: #241f1a;
 }
 
@@ -263,6 +263,13 @@ footer.footer-wrapper .crown-footer-tools a {
   letter-spacing: normal;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+footer.footer-wrapper .crown-footer-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
 }
 
 @media (max-width: 650px) {

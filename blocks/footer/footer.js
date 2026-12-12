@@ -10,6 +10,7 @@ import createModal from '../modal/modal.js';
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 import { quoteOperatorUrl } from '../../scripts/crown-quotes.js';
+import { appendCrownPageVersions, appendPageLink } from '../../scripts/crown-page-links.js';
 
 /**
  * Toggles all storeSelector sections
@@ -181,7 +182,8 @@ export default async function decorate(block) {
     searchLink.closest('p').replaceWith(form);
   }
 
-  const logoLink = fragment?.querySelector('.crown-footer-tools p > a[href="/images/blueacorn.png"]');
+  const tools = fragment?.querySelector('.crown-footer-tools .default-content-wrapper');
+  const logoLink = tools?.querySelector('p > a[href="/images/blueacorn.png"]');
   const logoParagraph = logoLink?.closest('p');
   const environmentLabel = logoParagraph?.nextElementSibling;
   if (environmentLabel?.matches('p')) {
@@ -195,6 +197,20 @@ export default async function decorate(block) {
     logo.loading = 'lazy';
     logoParagraph.replaceWith(brand);
     brand.append(logo, environmentLabel);
+  }
+
+  if (tools) {
+    const pageLinks = document.createElement('nav');
+    pageLinks.className = 'crown-footer-page-links';
+    pageLinks.setAttribute('aria-label', 'Page versions and source');
+    appendCrownPageVersions(pageLinks);
+
+    const github = 'https://github.com/BlueAcornInc/shop/tree/crown';
+    tools.querySelector(`li > a[href="${github}"]`)?.closest('li').remove();
+    appendPageLink(pageLinks, 'Storefront source on GitHub', github, 'GitHub');
+
+    const brand = tools.querySelector('.crown-footer-brand');
+    (brand || tools).append(pageLinks);
   }
 
   const quoteLink = fragment?.querySelector('a[href="/quote-requests"]');
