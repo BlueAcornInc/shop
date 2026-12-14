@@ -1,0 +1,7 @@
+.crown-company-account:not([hidden]) {
+  margin-block: 3rem;
+}
+
+.crown-company-account[hidden] {
+  display: none;
+}
