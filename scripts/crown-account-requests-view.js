@@ -37,7 +37,9 @@ function requestItem(record) {
     rental && payload.addOns.length > 0 && `Add-ons: ${payload.addOns.join(', ')}`,
     `Submitted ${dateLabel(record.receivedAt)}`,
   ].filter(Boolean);
-  return { title, status: 'Request received', details: details.join(' · '), reference: record.reference };
+  return {
+    title, status: 'Request received', details: details.join(' · '), reference: record.reference,
+  };
 }
 
 const partsItem = ({ name, status, updated_at: updatedAt }) => ({
@@ -52,6 +54,11 @@ function renderItems(container, items, empty) {
       error: 'Couldn’t load this history. Refresh the page to try again.',
     };
     const message = element('p', messages[items]);
+    if (items === 'unavailable') {
+      const page = window.location.pathname.endsWith('/rentals') ? 'rentals' : 'quotes';
+      const preview = 'https://crown-b2b-demo--scg-crown--blueacorninc.aem.page';
+      message.append(' ', link('Open account preview', `${preview}/customer/${page}`));
+    }
     message.setAttribute('role', 'status');
     container.append(message);
     return;
@@ -62,7 +69,9 @@ function renderItems(container, items, empty) {
   }
 
   const list = element('ul', '', 'request-list');
-  items.forEach(({ title, status, details, reference }) => {
+  items.forEach(({
+    title, status, details, reference,
+  }) => {
     const item = element('li');
     const summary = element('div', '', 'request-summary');
     summary.append(element('strong', title), element('span', status, 'request-status'));
@@ -102,7 +111,9 @@ function historyItems(history, rentals) {
   return history.filter(({ payload }) => (payload.type === 'rental-quote') === rentals).map(requestItem);
 }
 
-export function renderRequests(block, { view, signedIn, history, parts, links, changePage }) {
+export function renderRequests(block, {
+  view, signedIn, history, parts, links, changePage,
+}) {
   block.replaceChildren();
   if (!signedIn) {
     const message = element('p', 'Sign in to view your requests. ');
@@ -113,19 +124,31 @@ export function renderRequests(block, { view, signedIn, history, parts, links, c
 
   if (view === 'rentals') {
     block.append(lane(
-      'Rental requests', 'Review the equipment, location and dates you requested. Crown confirms availability and booking separately.',
-      'Find a rental', links['/rentals'], historyItems(history, true), 'You have no rental requests.',
+      'Rental requests',
+      'Review the equipment, location and dates you requested. Crown confirms availability and booking separately.',
+      'Find a rental',
+      links['/rentals'],
+      historyItems(history, true),
+      'You have no rental requests.',
     ));
     return;
   }
 
   const partsLane = lane(
-    'Parts quotes', 'Review Adobe Commerce quotes for parts in your company account.',
-    'Open cart', links['/cart'], parts?.items ? parts.items.map(partsItem) : parts, 'You have no parts quotes.',
+    'Parts quotes',
+    'Review Adobe Commerce quotes for parts in your company account.',
+    'Open cart',
+    links['/cart'],
+    parts?.items ? parts.items.map(partsItem) : parts,
+    'You have no parts quotes.',
   );
   if (parts?.page?.total_pages > 1) partsLane.append(pagination(parts.page, changePage));
   block.append(partsLane, lane(
-    'Equipment inquiries', 'Review requests for forklifts and custom configurations.',
-    'Build a forklift', links['/build-my-truck'], historyItems(history, false), 'You have no equipment inquiries.',
+    'Equipment inquiries',
+    'Review requests for forklifts and custom configurations.',
+    'Build a forklift',
+    links['/build-my-truck'],
+    historyItems(history, false),
+    'You have no equipment inquiries.',
   ));
 }
