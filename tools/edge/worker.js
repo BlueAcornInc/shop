@@ -65,6 +65,34 @@ const authorized = (request, env) => {
 
 const privateHeaders = { 'Cache-Control': 'private, no-store' };
 
+async function submitReviewerQuote(request, env) {
+  if (request.method !== 'POST') {
+    return new Response(null, { status: 405, headers: { ...privateHeaders, Allow: 'POST' } });
+  }
+  const origin = 'https://crown.blueacornici.shop';
+  if (request.headers.get('origin') !== origin) {
+    return new Response('Storefront origin required', { status: 403, headers: privateHeaders });
+  }
+  if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
+    return new Response('Expected JSON', { status: 415, headers: privateHeaders });
+  }
+  if (!env.CROWN_QUOTE_SUBMIT_CODE) {
+    return new Response('Quote service unavailable', { status: 503, headers: privateHeaders });
+  }
+  const upstream = await fetch('https://adobeioruntime.net/api/v1/web/35582-dougsdemoapp/default/crown-demo-quote-submit.http', {
+    method: 'POST',
+    headers: {
+      origin, 'Content-Type': 'application/json', 'X-Crown-Demo-Code': env.CROWN_QUOTE_SUBMIT_CODE,
+    },
+    body: request.body,
+    redirect: 'error',
+  });
+  return new Response(upstream.body, {
+    status: upstream.status,
+    headers: { ...privateHeaders, 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' },
+  });
+}
+
 async function serveCrownReviewer(request, env, ctx, origin) {
   const url = new URL(request.url);
   if (origin !== 'crown--scg-crown--blueacorninc.aem.live' || !env.AEM_TOKEN_SCG_CROWN) {
@@ -77,6 +105,7 @@ async function serveCrownReviewer(request, env, ctx, origin) {
   if (!identity?.email) {
     return new Response('Reviewer email required', { status: 403, headers: privateHeaders });
   }
+  if (url.pathname === '/api/crown/quote-requests') return submitReviewerQuote(request, env);
   if (!['GET', 'HEAD'].includes(request.method)) {
     return new Response(null, { status: 405, headers: { ...privateHeaders, Allow: 'GET, HEAD' } });
   }
