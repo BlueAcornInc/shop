@@ -7,6 +7,7 @@ const stages = new Map([
 
 const stageOperatorUrl = 'https://experience.adobe.com/#/@icidigitalamerptrsd/in:Pg5bGS2xdufdhZFpEgByPE/commerce/cloud-service/admin/adminuisdk/menu/page/extensionId/35582-dougsdemoapp-stage/';
 
+const reviewerHost = 'crown.blueacornici.shop';
 const accessKey = 'crown-quote-demo-code';
 const entryUrl = new URL(window.location.href);
 const entryCode = new URLSearchParams(entryUrl.hash.slice(1)).get('crown-demo-access');
@@ -25,6 +26,7 @@ function runtimeActionUrl(host, action) {
 
 export function quoteRequestsUrl() {
   const host = window.location.hostname;
+  if (host === reviewerHost) return '/api/crown/quote-requests';
   if (['localhost', '127.0.0.1'].includes(host)) return 'http://127.0.0.1:4186/quote-requests';
   return runtimeActionUrl(host, 'crown-demo-quote-submit');
 }
@@ -78,8 +80,8 @@ export async function submitCrownQuote(payload) {
   const submissionId = pending.get(key) || crypto.randomUUID();
   pending.set(key, submissionId);
   const headers = { 'Content-Type': 'application/json' };
-  const hosted = stages.has(window.location.hostname);
-  if (hosted) {
+  const needsCode = stages.has(window.location.hostname) && window.location.hostname !== reviewerHost;
+  if (needsCode) {
     const code = sessionStorage.getItem(accessKey) || await requestDemoCode();
     if (!code) throw Error('Demo access code required');
     headers['X-Crown-Demo-Code'] = code;
@@ -90,14 +92,14 @@ export async function submitCrownQuote(payload) {
     body: JSON.stringify({ ...payload, submissionId }),
     signal: AbortSignal.timeout(10000),
   });
-  if (hosted && response.status === 401) {
+  if (needsCode && response.status === 401) {
     sessionStorage.removeItem(accessKey);
     throw Error('Demo access code rejected');
   }
   if (!response.ok) throw Error('Quote request failed');
   const { reference, receivedAt } = await response.json();
   if (!reference || !receivedAt) throw Error('Quote response incomplete');
-  if (hosted) sessionStorage.setItem(accessKey, headers['X-Crown-Demo-Code']);
+  if (needsCode) sessionStorage.setItem(accessKey, headers['X-Crown-Demo-Code']);
   pending.delete(key);
   return { reference, receivedAt };
 }
