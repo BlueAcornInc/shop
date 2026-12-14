@@ -156,3 +156,32 @@ test('Crown reviewer proxy requires platform-authenticated email and the dedicat
   fetchMock.mock.mockImplementation(async () => Response.redirect('https://example.org/'));
   assert.equal((await handleRequest(request, settings, approved)).status, 502);
 });
+
+test('Crown quotes use the signed-in reviewer and only forward to the production submit action', async (t) => {
+  const host = 'https://crown.blueacornici.shop';
+  const endpoint = host + '/api/crown/quote-requests';
+  const settings = {
+    ...env, FRONT_DOOR_CROWN: 'crown--scg-crown--blueacorninc.aem.live', CROWN_ACCESS_AUD: 'aud',
+    AEM_TOKEN_SCG_CROWN: 'site-token', CROWN_QUOTE_SUBMIT_CODE: 'test-code',
+  };
+  const reviewer = { access: { aud: 'aud', getIdentity: async () => ({ email: 'reviewer@example.test' }) } };
+  const body = JSON.stringify({ submissionId: 'original-submission' });
+  const post = (origin = host) => new Request(endpoint, {
+    method: 'POST', body, headers: { origin, 'content-type': 'application/json', cookie: 'private=1' },
+  });
+  const upstream = t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(url, 'https://adobeioruntime.net/api/v1/web/35582-dougsdemoapp/default/crown-demo-quote-submit.http');
+    assert.equal(init.headers['X-Crown-Demo-Code'], 'test-code');
+    assert.equal(init.headers.cookie, undefined);
+    assert.equal(await new Response(init.body).text(), body);
+    return Response.json({ reference: 'example' }, { status: 201 });
+  });
+  assert.equal((await handleRequest(post(), settings, {})).status, 403);
+  assert.equal((await handleRequest(post('https://example.test'), settings, reviewer)).status, 403);
+  assert.equal((await handleRequest(new Request(endpoint), settings, reviewer)).status, 405);
+  assert.equal(upstream.mock.callCount(), 0);
+  const result = await handleRequest(post(), settings, reviewer);
+  assert.equal(result.status, 201);
+  assert.deepEqual(await result.json(), { reference: 'example' });
+  assert.equal(upstream.mock.callCount(), 1);
+});

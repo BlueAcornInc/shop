@@ -35,6 +35,9 @@ Use the [Cloudflare account-token page](https://dash.cloudflare.com/?to=/:accoun
 
 Open [Build My Truck](https://crown.blueacornici.shop/build-my-truck) on a phone, tablet or computer. Enter your approved work email, then enter the one-time PIN from Cloudflare. The browser returns to the requested storefront page on `crown.blueacornici.shop`. A reviewer session lasts eight hours. Reviewers only need a browser and access to their mailbox. Authors use Sidekick at [Crown preview](https://crown--scg-crown--blueacorninc.aem.page/). Commerce Admin has separate permissions.
 
+Signed-in reviewers can submit a rental or configured quote from the branded storefront without a second code. The Worker forwards the request to the Production App Builder action using its server-side secret `CROWN_QUOTE_SUBMIT_CODE`. Open **Prototype tools → Quote Requests** from the same storefront to find the receipt in Production. Submissions from the Adobe preview go to Stage and appear in Sandbox 1.
+
+
 ### Add or remove a reviewer
 
 In the **Blue Acorn DevOps** Cloudflare account, open **Zero Trust → Access controls → Policies → Crown sandbox reviewers**. The **Crown storefront review** application uses this policy for all paths on the Crown hostname.
