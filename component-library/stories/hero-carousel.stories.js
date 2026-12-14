@@ -15,7 +15,9 @@ function webUrl(value) {
   return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
 }
 
-function slideRow({ heading, body, imageUrl, imageAlt, buttons }, index) {
+function slideRow({
+  heading, body, imageUrl, imageAlt, buttons,
+}, index) {
   const row = document.createElement('div');
   const media = document.createElement('div');
   const copy = document.createElement('div');
@@ -49,7 +51,9 @@ function slideRow({ heading, body, imageUrl, imageAlt, buttons }, index) {
   return row;
 }
 
-function render({ additionalSlides, autoplay, intervalSeconds, ...firstSlide }) {
+function render({
+  additionalSlides, autoplay, intervalSeconds, ...firstSlide
+}) {
   const block = document.createElement('div');
   block.className = 'carousel storefront-hero';
   const slides = [firstSlide];
@@ -57,7 +61,8 @@ function render({ additionalSlides, autoplay, intervalSeconds, ...firstSlide }) 
     slides.push(...additionalSlides.filter((slide) => slide && typeof slide === 'object'));
   }
   slides.forEach((slide, i) => block.append(slideRow(slide, i)));
-  decorateCarousel(block, {}, { autoplay, intervalMs: Math.max(1, Number(intervalSeconds) || 6.5) * 1000 });
+  const intervalMs = Math.max(1, Number(intervalSeconds) || 6.5) * 1000;
+  decorateCarousel(block, {}, { autoplay, intervalMs });
   return block;
 }
 
@@ -73,7 +78,12 @@ export default {
     buttons: { control: 'object', description: 'Opening slide links, in display order. Each has a label and href.' },
     additionalSlides: { control: 'object', description: 'Ordered slides with heading, body, imageUrl, imageAlt and buttons. Use [] for a single banner.' },
     autoplay: { control: 'boolean', description: 'Start rotating on load. Reduced-motion preference takes precedence.' },
-    intervalSeconds: { control: { type: 'range', min: 1, max: 15, step: 0.5 }, description: 'Seconds between automatic slide changes.' },
+    intervalSeconds: {
+      control: {
+        type: 'range', min: 1, max: 15, step: 0.5,
+      },
+      description: 'Seconds between automatic slide changes.',
+    },
   },
 };
 
