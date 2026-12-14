@@ -71,7 +71,9 @@ export function createForkliftInquiry(product, mode) {
       wrapper.append(input);
       form.append(wrapper);
     };
-    field('Quantity', 'quantity', 'number', { required: true, min: 1, max: 99, value: 1 });
+    field('Quantity', 'quantity', 'number', {
+      required: true, min: 1, max: 99, value: 1,
+    });
     if (rental) {
       field('Rental start date', 'startDate', 'date', { required: true, value: context.startDate });
       field('Estimated rental end date', 'endDate', 'date', { required: true, value: context.endDate });
@@ -108,7 +110,7 @@ export function createForkliftInquiry(product, mode) {
       save.disabled = true;
       try {
         const { reference } = await submitCrownQuote(payload);
-        status.textContent = 'Demo request recorded. Reference ' + reference;
+        status.textContent = `Demo request recorded. Reference ${reference}`;
       } catch {
         status.textContent = 'The quote service could not record this request. Try again.';
       } finally {
