@@ -1135,6 +1135,7 @@ header nav.crown-nav .crown-nav-utility ul:not(.authenticated-user-menu) {
   list-style: none;
 }
 
+/* stylelint-disable no-descending-specificity -- Keep the Crown utility bar rules together after the shared account menu styles. */
 header nav.crown-nav .crown-nav-utility li:nth-child(2) {
   margin-inline-end: auto;
 }
@@ -1157,6 +1158,7 @@ header nav.crown-nav .crown-nav-utility li:first-child a {
 header nav.crown-nav .crown-nav-utility li:nth-child(2) a {
   font-weight: 700;
 }
+/* stylelint-enable no-descending-specificity */
 
 header nav.crown-nav .crown-nav-utility .nav-dropdown-button {
   gap: 5px;

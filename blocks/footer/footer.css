@@ -114,6 +114,7 @@ footer.footer-wrapper .footer :is(.crown-footer-help, .crown-footer-links, .crow
   letter-spacing: inherit;
 }
 
+/* stylelint-disable no-descending-specificity -- Keep the Crown help and link columns together after the footer defaults. */
 footer .crown-footer-help .default-content-wrapper {
   max-width: 354px;
 }
@@ -182,6 +183,7 @@ footer .crown-footer-links li + li { margin-top: 12px; }
 footer :is(.crown-footer-help, .crown-footer-links, .crown-footer-legal) a { color: inherit; }
 footer .crown-footer-links a { color: #654a31; }
 footer :is(.crown-footer-help, .crown-footer-links, .crown-footer-legal) a:hover { text-decoration: underline; }
+/* stylelint-enable no-descending-specificity */
 
 footer .crown-footer-legal {
   grid-column: 1 / -1;
@@ -218,6 +220,7 @@ footer.footer-wrapper .footer .crown-footer-tools {
   color: #43270f;
 }
 
+/* stylelint-disable no-descending-specificity -- The prototype tools section is separate from the legal and navigation columns. */
 footer.footer-wrapper .crown-footer-tools .default-content-wrapper {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -267,6 +270,7 @@ footer.footer-wrapper .crown-footer-tools a {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+/* stylelint-enable no-descending-specificity */
 
 footer.footer-wrapper .crown-footer-page-links {
   display: flex;

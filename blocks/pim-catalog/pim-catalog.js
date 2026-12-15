@@ -59,7 +59,7 @@ function createCard(item) {
   }
 
   const details = element('details');
-  details.append(element('summary', 'Product details', { 'aria-label': 'Product details for ' + item.sku }));
+  details.append(element('summary', 'Product details', { 'aria-label': `Product details for ${item.sku}` }));
   const description = plainText(item.description);
   if (description && description !== item.name) details.append(element('p', description));
   const specs = element('dl');
@@ -87,7 +87,7 @@ export default async function decorate(block) {
   let items;
   try {
     const response = await fetch(rootLink('/pim-catalog-data.json'));
-    if (!response.ok) throw Error('Catalog HTTP ' + response.status);
+    if (!response.ok) throw Error(`Catalog HTTP ${response.status}`);
     const payload = await response.json();
     items = Array.from(payload.data, (row) => ({
       ...row,
