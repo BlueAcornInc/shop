@@ -1,6 +1,7 @@
 const pending = new Map();
+const regularPreview = 'crown--scg-crown--blueacorninc.aem.page';
 const stages = new Map([
-  ['crown--scg-crown--blueacorninc.aem.page', '35582-dougsdemoapp-stage'],
+  [regularPreview, '35582-dougsdemoapp-stage'],
   ['crown--scg-crown--blueacorninc.aem.live', '35582-dougsdemoapp'],
   ['crown.blueacornici.shop', '35582-dougsdemoapp'],
 ]);
@@ -71,6 +72,45 @@ function requestDemoCode() {
   });
 }
 
+function commerceToken() {
+  const cookie = document.cookie.split(/;\s*/).find((part) => part.startsWith('auth_dropin_user_token='));
+  return cookie?.slice('auth_dropin_user_token='.length);
+}
+
+function chooseQuoteAccess() {
+  const dialog = document.createElement('dialog');
+  dialog.setAttribute('aria-label', 'Submit your quote');
+  const message = document.createElement('p');
+  message.textContent = 'Sign in to save this request to your company account.';
+  const signIn = document.createElement('a');
+  signIn.href = '/customer/login';
+  signIn.target = '_blank';
+  signIn.rel = 'noopener';
+  signIn.textContent = 'Sign in to Crown (new tab)';
+  const proceed = document.createElement('button');
+  proceed.textContent = 'Continue after sign-in';
+  proceed.onclick = () => {
+    if (commerceToken()) dialog.close('buyer');
+    else message.textContent = 'Finish signing in to Crown, then select Continue.';
+  };
+  const guest = document.createElement('button');
+  guest.textContent = 'Use a demo code instead';
+  guest.onclick = () => dialog.close('guest');
+  const cancel = document.createElement('button');
+  cancel.textContent = 'Cancel';
+  cancel.onclick = () => dialog.close();
+  dialog.append(message, signIn, proceed, guest, cancel);
+  document.body.append(dialog);
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => {
+      const choice = dialog.returnValue;
+      dialog.remove();
+      resolve(choice);
+    }, { once: true });
+    dialog.showModal();
+  });
+}
+
 export async function submitCrownQuote(payload) {
   const endpoint = quoteRequestsUrl();
   if (!endpoint) throw Error('Quote service unavailable');
@@ -85,21 +125,25 @@ export async function submitCrownQuote(payload) {
     body: JSON.stringify({ ...payload, submissionId }),
     signal: AbortSignal.timeout(10000),
   });
-  let response;
-  if (stages.get(host) === '35582-dougsdemoapp') {
-    const cookie = document.cookie.split(/;\s*/).find((part) => part.startsWith('auth_dropin_user_token='));
-    const token = cookie?.slice('auth_dropin_user_token='.length);
-    if (token) {
-      response = await post(runtimeActionUrl(host, 'crown-demo-customer-requests'), { Authorization: `Bearer ${token}` });
-      if (response.status === 403 && (await response.clone().json()).code === 'company_required') {
-        response = null;
-      }
+  const postBuyer = async (token) => {
+    const url = runtimeActionUrl(host, 'crown-demo-customer-requests');
+    const result = await post(url, { Authorization: `Bearer ${token}` });
+    if (result.status === 403 && (await result.clone().json()).code === 'company_required') {
+      return null;
     }
-  }
+    return result;
+  };
+  const token = hosted && commerceToken();
+  let response = token ? await postBuyer(token) : null;
   if (!response && host === 'crown.blueacornici.shop') {
     response = await post('/api/crown/quote-requests', {});
     // The previous Worker rejects POST before dispatch and advertises GET and HEAD.
     if (response.status === 405 && response.headers.get('Allow') === 'GET, HEAD') response = null;
+  }
+  if (!response && hosted && !token && !sessionStorage.getItem(accessKey)) {
+    const choice = await chooseQuoteAccess();
+    if (!choice) throw Error('Quote submission cancelled');
+    if (choice === 'buyer') response = await postBuyer(commerceToken());
   }
   if (!response) {
     const headers = {};

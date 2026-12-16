@@ -19,6 +19,7 @@ const inputs = [
   ['ambiguous reviewer failure', branded, false, ['reviewer'], [unavailable]],
   ['live Adobe company buyer', live, true, ['customer'], [ok]],
   ['live Adobe guest', live, false, ['shared'], [ok]],
+  ['signed-in Adobe preview', preview, true, ['customer'], [ok]],
   ['Adobe shared preview', preview, false, ['shared'], [ok]],
 ];
 for (const [scenario, host, signedIn, routes, replies] of inputs) {
