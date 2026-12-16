@@ -96,6 +96,11 @@ export async function submitCrownQuote(payload) {
       }
     }
   }
+  if (!response && host === 'crown.blueacornici.shop') {
+    response = await post('/api/crown/quote-requests', {});
+    // The previous Worker rejects POST before dispatch and advertises GET and HEAD.
+    if (response.status === 405 && response.headers.get('Allow') === 'GET, HEAD') response = null;
+  }
   if (!response) {
     const headers = {};
     if (hosted) {
