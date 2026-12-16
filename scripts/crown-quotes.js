@@ -77,27 +77,42 @@ export async function submitCrownQuote(payload) {
   const key = JSON.stringify(payload);
   const submissionId = pending.get(key) || crypto.randomUUID();
   pending.set(key, submissionId);
-  const headers = { 'Content-Type': 'application/json' };
-  const hosted = stages.has(window.location.hostname);
-  if (hosted) {
-    const code = sessionStorage.getItem(accessKey) || await requestDemoCode();
-    if (!code) throw Error('Demo access code required');
-    headers['X-Crown-Demo-Code'] = code;
-  }
-  const response = await fetch(endpoint, {
+  const host = window.location.hostname;
+  const hosted = stages.has(host);
+  const post = (url, headers) => fetch(url, {
     method: 'POST',
-    headers,
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify({ ...payload, submissionId }),
     signal: AbortSignal.timeout(10000),
   });
-  if (hosted && response.status === 401) {
-    sessionStorage.removeItem(accessKey);
-    throw Error('Demo access code rejected');
+  let response;
+  if (stages.get(host) === '35582-dougsdemoapp') {
+    const cookie = document.cookie.split(/;\s*/).find((part) => part.startsWith('auth_dropin_user_token='));
+    const token = cookie?.slice('auth_dropin_user_token='.length);
+    if (token) {
+      response = await post(runtimeActionUrl(host, 'crown-demo-customer-requests'), { Authorization: `Bearer ${token}` });
+      if (response.status === 403 && (await response.clone().json()).code === 'company_required') {
+        response = null;
+      }
+    }
+  }
+  if (!response) {
+    const headers = {};
+    if (hosted) {
+      const code = sessionStorage.getItem(accessKey) || await requestDemoCode();
+      if (!code) throw Error('Demo access code required');
+      headers['X-Crown-Demo-Code'] = code;
+    }
+    response = await post(endpoint, headers);
+    if (hosted && response.status === 401) {
+      sessionStorage.removeItem(accessKey);
+      throw Error('Demo access code rejected');
+    }
+    if (hosted && response.ok) sessionStorage.setItem(accessKey, headers['X-Crown-Demo-Code']);
   }
   if (!response.ok) throw Error('Quote request failed');
   const { reference, receivedAt } = await response.json();
   if (!reference || !receivedAt) throw Error('Quote response incomplete');
-  if (hosted) sessionStorage.setItem(accessKey, headers['X-Crown-Demo-Code']);
   pending.delete(key);
   return { reference, receivedAt };
 }
