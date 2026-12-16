@@ -1236,8 +1236,9 @@ header nav.crown-nav .crown-mobile-actions { display: none; }
     padding-inline: 4px;
   }
 
-  header.header-wrapper nav.crown-nav .nav-sections .default-content-wrapper > ul > li > a {
-    color: #141414;
+  header.header-wrapper nav.crown-nav .nav-sections .default-content-wrapper > ul > li > a,
+  header.header-wrapper nav.crown-nav .nav-sections .default-content-wrapper > ul > li > p > a {
+    color: var(--shop-on-masthead);
     font: 500 clamp(12px, 1vw, 15px) Arial, sans-serif;
     letter-spacing: normal;
   }
@@ -1283,6 +1284,10 @@ header nav.crown-nav .crown-mobile-actions { display: none; }
 @media (max-width: 899px) {
   header.header-wrapper:has(.crown-nav) {
     height: calc(44px + var(--nav-height));
+  }
+
+  header.header-wrapper nav.crown-nav .nav-sections .default-content-wrapper > ul > li > p > a {
+    color: var(--shop-on-masthead);
   }
 
   header.header-wrapper nav.crown-nav .nav-hamburger button {
