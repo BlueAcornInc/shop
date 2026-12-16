@@ -34,7 +34,7 @@ function requestItem(record) {
     payload.postalCode && `ZIP ${payload.postalCode}`,
     payload.sourceCode && `Location ${payload.sourceCode}`,
     rental && `${dateLabel(payload.startDate)} to ${dateLabel(payload.endDate)}`,
-    rental && payload.addOns.length > 0 && `Add-ons: ${payload.addOns.join(', ')}`,
+    rental && payload.addOns?.length > 0 && `Add-ons: ${payload.addOns.join(', ')}`,
     `Submitted ${dateLabel(record.receivedAt)}`,
   ].filter(Boolean);
   return {
@@ -87,7 +87,8 @@ function lane(title, caption, action, url, items, empty) {
   const section = element('section', '', 'request-lane');
   const header = element('div', '', 'request-lane-heading');
   const description = element('div');
-  description.append(element('h2', title), element('p', caption));
+  description.append(element('h2', title));
+  if (caption) description.append(element('p', caption));
   header.append(description, link(action, url));
   section.append(header);
   renderItems(section, items, empty);
@@ -106,9 +107,9 @@ function pagination({ current_page: page, total_pages: pages }, changePage) {
   return controls;
 }
 
-function historyItems(history, rentals) {
+function historyItems(history, rentals, limit) {
   if (!Array.isArray(history)) return history;
-  return history.filter(({ payload }) => (payload.type === 'rental-quote') === rentals).map(requestItem);
+  return history.filter(({ payload }) => (payload.type === 'rental-quote') === rentals).slice(0, limit).map(requestItem);
 }
 
 export function renderRequests(block, {
@@ -119,6 +120,28 @@ export function renderRequests(block, {
     const message = element('p', 'Sign in to view your requests. ');
     message.append(link('Sign in', links['/customer/login']));
     block.append(message);
+    return;
+  }
+
+  if (view === 'overview') {
+    block.append(
+      lane(
+        'Recent equipment quotes',
+        '',
+        'View all quotes',
+        links['/customer/quotes'],
+        historyItems(history, false, 3),
+        'You have no equipment inquiries.',
+      ),
+      lane(
+        'Recent rental requests',
+        '',
+        'View all rentals',
+        links['/customer/rentals'],
+        historyItems(history, true, 3),
+        'You have no rental requests.',
+      ),
+    );
     return;
   }
 

@@ -11,7 +11,8 @@ const query = `query CrownPartsQuotes($page: Int!) {
 }`;
 
 export default function decorate(block) {
-  const view = block.textContent.trim().toLowerCase() === 'rentals' ? 'rentals' : 'quotes';
+  const mode = block.textContent.trim().toLowerCase();
+  const view = ['overview', 'rentals'].includes(mode) ? mode : 'quotes';
   let request;
   let partsPage = 1;
   let signedIn = checkIsAuthenticated();
@@ -23,7 +24,7 @@ export default function decorate(block) {
     const { signal } = controller;
     const services = { history: 'loading', parts: 'loading' };
     const links = Object.fromEntries(
-      ['/customer/login', '/cart', '/build-my-truck', '/rentals'].map((path) => [path, rootLink(path)]),
+      ['/customer/login', '/cart', '/build-my-truck', '/rentals', '/customer/quotes', '/customer/rentals'].map((path) => [path, rootLink(path)]),
     );
     const update = () => {
       if (signal.aborted) return;
@@ -53,7 +54,7 @@ export default function decorate(block) {
       update();
     });
 
-    if (view === 'rentals') return;
+    if (view !== 'quotes') return;
     try {
       const { data, errors } = await CORE_FETCH_GRAPHQL.fetchGraphQl(query, {
         variables: { page: partsPage }, method: 'POST', cache: 'no-store', signal,
