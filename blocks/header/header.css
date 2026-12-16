@@ -1239,8 +1239,8 @@ header nav.crown-nav .crown-mobile-actions { display: none; }
   header.header-wrapper nav.crown-nav .nav-sections .default-content-wrapper > ul > li > a,
   header.header-wrapper nav.crown-nav .nav-sections .default-content-wrapper > ul > li > p > a {
     color: var(--shop-on-masthead);
-    font: 500 clamp(12px, 1vw, 15px) Arial, sans-serif;
-    letter-spacing: normal;
+    font: var(--type-body-2-strong-font);
+    letter-spacing: var(--type-body-2-strong-letter-spacing);
   }
 
   header.header-wrapper nav.crown-nav .nav-sections .default-content-wrapper > ul > .nav-drop {
