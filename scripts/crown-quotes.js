@@ -7,7 +7,6 @@ const stages = new Map([
 
 const stageOperatorUrl = 'https://experience.adobe.com/#/@icidigitalamerptrsd/in:Pg5bGS2xdufdhZFpEgByPE/commerce/cloud-service/admin/adminuisdk/menu/page/extensionId/35582-dougsdemoapp-stage/';
 
-const reviewerHost = 'crown.blueacornici.shop';
 const accessKey = 'crown-quote-demo-code';
 const entryUrl = new URL(window.location.href);
 const entryCode = new URLSearchParams(entryUrl.hash.slice(1)).get('crown-demo-access');
@@ -26,7 +25,6 @@ function runtimeActionUrl(host, action) {
 
 export function quoteRequestsUrl() {
   const host = window.location.hostname;
-  if (host === reviewerHost) return '/api/crown/quote-requests';
   if (['localhost', '127.0.0.1'].includes(host)) return 'http://127.0.0.1:4186/quote-requests';
   return runtimeActionUrl(host, 'crown-demo-quote-submit');
 }
@@ -79,28 +77,47 @@ export async function submitCrownQuote(payload) {
   const key = JSON.stringify(payload);
   const submissionId = pending.get(key) || crypto.randomUUID();
   pending.set(key, submissionId);
-  const headers = { 'Content-Type': 'application/json' };
-  const { hostname } = window.location;
-  const needsCode = stages.has(hostname) && hostname !== reviewerHost;
-  if (needsCode) {
-    const code = sessionStorage.getItem(accessKey) || await requestDemoCode();
-    if (!code) throw Error('Demo access code required');
-    headers['X-Crown-Demo-Code'] = code;
-  }
-  const response = await fetch(endpoint, {
+  const host = window.location.hostname;
+  const hosted = stages.has(host);
+  const post = (url, headers) => fetch(url, {
     method: 'POST',
-    headers,
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify({ ...payload, submissionId }),
     signal: AbortSignal.timeout(10000),
   });
-  if (needsCode && response.status === 401) {
-    sessionStorage.removeItem(accessKey);
-    throw Error('Demo access code rejected');
+  let response;
+  if (stages.get(host) === '35582-dougsdemoapp') {
+    const cookie = document.cookie.split(/;\s*/).find((part) => part.startsWith('auth_dropin_user_token='));
+    const token = cookie?.slice('auth_dropin_user_token='.length);
+    if (token) {
+      response = await post(runtimeActionUrl(host, 'crown-demo-customer-requests'), { Authorization: `Bearer ${token}` });
+      if (response.status === 403 && (await response.clone().json()).code === 'company_required') {
+        response = null;
+      }
+    }
+  }
+  if (!response && host === 'crown.blueacornici.shop') {
+    response = await post('/api/crown/quote-requests', {});
+    // The previous Worker rejects POST before dispatch and advertises GET and HEAD.
+    if (response.status === 405 && response.headers.get('Allow') === 'GET, HEAD') response = null;
+  }
+  if (!response) {
+    const headers = {};
+    if (hosted) {
+      const code = sessionStorage.getItem(accessKey) || await requestDemoCode();
+      if (!code) throw Error('Demo access code required');
+      headers['X-Crown-Demo-Code'] = code;
+    }
+    response = await post(endpoint, headers);
+    if (hosted && response.status === 401) {
+      sessionStorage.removeItem(accessKey);
+      throw Error('Demo access code rejected');
+    }
+    if (hosted && response.ok) sessionStorage.setItem(accessKey, headers['X-Crown-Demo-Code']);
   }
   if (!response.ok) throw Error('Quote request failed');
   const { reference, receivedAt } = await response.json();
   if (!reference || !receivedAt) throw Error('Quote response incomplete');
-  if (needsCode) sessionStorage.setItem(accessKey, headers['X-Crown-Demo-Code']);
   pending.delete(key);
   return { reference, receivedAt };
 }

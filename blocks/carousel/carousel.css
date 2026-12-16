@@ -187,6 +187,7 @@ main > .section .carousel-wrapper {
     height: clamp(530px, min(56.5vw, calc(100svh - 124px)), 960px);
 }
 
+/* stylelint-disable no-descending-specificity -- Keep the storefront slide and image layout after the shared carousel layout. */
 .carousel.storefront-hero .carousel-slide {
     grid-area: 1 / 1;
     min-height: 0;
@@ -206,6 +207,7 @@ main > .section .carousel-wrapper {
 .carousel.storefront-hero .carousel-slide-image img {
     object-position: 62% center;
 }
+/* stylelint-enable no-descending-specificity */
 
 .carousel.storefront-hero .carousel-slide:nth-child(2) .carousel-slide-image img {
     filter: sepia(.55) saturate(1.18) brightness(1.08);
@@ -282,9 +284,11 @@ main > .section .carousel-wrapper {
     color: #281300;
 }
 
+/* stylelint-disable no-descending-specificity -- The shared hover decoration applies to both buttons, including the styled second button. */
 .carousel.storefront-hero .carousel-slide-content a:hover {
     text-decoration: underline;
 }
+/* stylelint-enable no-descending-specificity */
 
 .carousel.storefront-hero .storefront-hero-controls {
     position: absolute;
