@@ -1,4 +1,5 @@
 const workspaces = new Map([
+  ['crown--scg-crown--blueacorninc.aem.page', '35582-dougsdemoapp-stage'],
   ['crown-b2b-demo--scg-crown--blueacorninc.aem.page', '35582-dougsdemoapp-stage'],
   ['crown--scg-crown--blueacorninc.aem.live', '35582-dougsdemoapp'],
   ['crown.blueacornici.shop', '35582-dougsdemoapp'],
