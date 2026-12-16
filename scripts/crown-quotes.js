@@ -12,14 +12,14 @@ const entryUrl = new URL(window.location.href);
 const entryCode = new URLSearchParams(entryUrl.hash.slice(1)).get('crown-demo-access');
 if (stages.has(entryUrl.hostname) && entryCode) {
   entryUrl.hash = '';
-  history.replaceState(history.state, '', entryUrl);
+  window.history.replaceState(window.history.state, '', entryUrl);
   if (/^[A-Za-z0-9_-]{32}$/.test(entryCode)) sessionStorage.setItem(accessKey, entryCode);
 }
 
 function runtimeActionUrl(host, action) {
   const workspace = stages.get(host);
   return workspace
-    ? 'https://adobeioruntime.net/api/v1/web/' + workspace + '/default/' + action + '.http'
+    ? `https://adobeioruntime.net/api/v1/web/${workspace}/default/${action}.http`
     : null;
 }
 
@@ -35,9 +35,9 @@ export function quoteOperatorUrl() {
   const workspace = stages.get(host);
   if (!workspace) return null;
   if (workspace === '35582-dougsdemoapp-stage') return stageOperatorUrl;
-  const app = 'https://' + workspace + '.adobeio-static.net/index.html?view=quotes';
-  return 'https://experience.adobe.com/?devMode=true#/custom-apps/?localDevUrl='
-    + encodeURIComponent(app);
+  const app = `https://${workspace}.adobeio-static.net/index.html?view=quotes`;
+  const shell = 'https://experience.adobe.com/?devMode=true#/custom-apps/?localDevUrl=';
+  return `${shell}${encodeURIComponent(app)}`;
 }
 
 function requestDemoCode() {
